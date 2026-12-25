@@ -913,7 +913,6 @@
       color: #64748b;
     }
 
-
     /* Initial Revelio 2-second magical reveal animation */
     @keyframes revelioAppear {
       0% {
@@ -1919,7 +1918,7 @@
     function isPartialTokenMatch(normInput, normCand) {
       if (!normInput || !normCand || normInput.length < 3) return false;
       if (normInput === normCand) return false;
-      const wordBoundaryRe = new RegExp(`(?:^|\s)${escapeRegExp(normInput)}(?:\s|$)`);
+      const wordBoundaryRe = new RegExp(`(?:^| )${escapeRegExp(normInput)}(?: |$)`);
       return wordBoundaryRe.test(normCand);
     }
 
