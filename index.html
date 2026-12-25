@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Revelio — Daily Wizarding Trivia</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4072237475232804"
+       crossorigin="anonymous"></script>
   <!-- Google Fonts CSS only (with graceful system serif fallbacks for offline use) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,24 +40,43 @@
       box-sizing: border-box;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       min-height: 100%;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse at top center, #1d2850 0%, var(--bg-high) 35%, var(--bg-mid) 68%, var(--bg-deep) 100%);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      background-attachment: fixed;
     }
 
     body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
       font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
       font-size: 18px;
       line-height: 1.5;
       color: var(--ivory);
-      background:
-        radial-gradient(ellipse at top center, #1d2850 0%, var(--bg-high) 35%, var(--bg-mid) 68%, var(--bg-deep) 100%);
-      background-attachment: fixed;
+      background: transparent;
       overflow-x: hidden;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
+    }
+
+    /* Full-bleed fixed background layer for iOS Safari / PWA safe areas */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse at top center, #1d2850 0%, var(--bg-high) 35%, var(--bg-mid) 68%, var(--bg-deep) 100%);
     }
 
     /* Subtle starlight dot field */
@@ -92,7 +116,7 @@
       width: 100%;
       max-width: 680px;
       margin: 0 auto;
-      padding: 16px 16px 40px;
+      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 32px calc(16px + env(safe-area-inset-left));
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -586,11 +610,88 @@
 
     /* Reveal Card */
     .reveal-box {
+      position: relative;
+      overflow: hidden;
       margin-top: 22px;
       padding: 18px;
       border-radius: var(--radius-md);
       background: rgba(9, 14, 29, 0.84);
-      border: 1px solid rgba(245, 208, 97, 0.28);
+      border: 1px solid var(--reveal-accent, rgba(245, 208, 97, 0.28));
+      --reveal-accent: #f5d061;
+      --reveal-glow: rgba(245, 208, 97, 0.45);
+      --reveal-sweep: rgba(245, 208, 97, 0.28);
+    }
+    .reveal-box.reveal-tier-T {
+      --reveal-accent: #f43f5e;
+      --reveal-glow: rgba(244, 63, 94, 0.45);
+      --reveal-sweep: rgba(244, 63, 94, 0.26);
+    }
+    .reveal-box.reveal-tier-D {
+      --reveal-accent: #d9925e;
+      --reveal-glow: rgba(217, 146, 94, 0.48);
+      --reveal-sweep: rgba(217, 146, 94, 0.26);
+    }
+    .reveal-box.reveal-tier-P {
+      --reveal-accent: #cbd5e1;
+      --reveal-glow: rgba(203, 213, 225, 0.45);
+      --reveal-sweep: rgba(226, 232, 240, 0.25);
+    }
+    .reveal-box.reveal-tier-A {
+      --reveal-accent: #34d399;
+      --reveal-glow: rgba(52, 211, 153, 0.5);
+      --reveal-sweep: rgba(52, 211, 153, 0.26);
+    }
+    .reveal-box.reveal-tier-E {
+      --reveal-accent: #c084fc;
+      --reveal-glow: rgba(192, 132, 252, 0.52);
+      --reveal-sweep: rgba(192, 132, 252, 0.28);
+    }
+    .reveal-box.reveal-tier-O {
+      --reveal-accent: #f5d061;
+      --reveal-glow: rgba(245, 208, 97, 0.65);
+      --reveal-sweep: rgba(245, 208, 97, 0.36);
+    }
+
+    @keyframes revelioPaneAppear {
+      0% {
+        opacity: 0;
+        filter: blur(8px) brightness(1.55);
+        transform: translateY(10px) scale(0.985);
+        box-shadow: 0 0 34px var(--reveal-glow);
+      }
+      55% {
+        opacity: 0.96;
+        filter: blur(1.5px) brightness(1.18);
+        box-shadow: 0 0 24px var(--reveal-glow);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0) brightness(1);
+        transform: translateY(0) scale(1);
+        box-shadow: 0 0 12px color-mix(in srgb, var(--reveal-glow) 35%, transparent);
+      }
+    }
+    @keyframes revelioPaneSweep {
+      0% { opacity: 0; transform: translateX(-120%) skewX(-18deg); }
+      35% { opacity: 0.7; }
+      100% { opacity: 0; transform: translateX(240%) skewX(-18deg); }
+    }
+
+    .reveal-box.revelio-pane-reveal {
+      animation: revelioPaneAppear 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .reveal-box.revelio-pane-reveal::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 48%;
+      background: linear-gradient(90deg, transparent 0%, var(--reveal-sweep) 50%, transparent 100%);
+      pointer-events: none;
+      animation: revelioPaneSweep 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+    .reveal-box.revelio-pane-reveal .reveal-answer,
+    .reveal-box.revelio-pane-reveal .reveal-points {
+      text-shadow: 0 0 16px var(--reveal-glow);
     }
     .reveal-top {
       display: flex;
@@ -908,7 +1009,7 @@
       position: relative;
       z-index: 1;
       text-align: center;
-      padding: 16px;
+      padding: 16px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
       font-size: 0.82rem;
       color: #64748b;
     }
@@ -1109,6 +1210,7 @@
   </style>
 </head>
 <body class="revelio-boot">
+  <div class="bg-canvas" aria-hidden="true"></div>
   <div class="starfield" aria-hidden="true"></div>
 
   <div class="app-shell">
@@ -1452,7 +1554,12 @@
       SECONDS_PER_QUESTION: 30,
       FETCH_TIMEOUT_MS: 6000,
       CACHE_TTL_MS: 1000 * 60 * 5, // 5-minute cache freshness hint
-      ARCHIVE_DAYS: 7
+      ARCHIVE_DAYS: 7,
+      GAME_URL: 'https://alexvillier.github.io/revelio/',
+      // Google Publisher Tag (GPT) / AdSense Rewarded Ad Unit configuration.
+      // Replace with your live Ad Manager rewarded ad unit path once approved,
+      // e.g. '/123456789/revelio_archive_rewarded'
+      REWARDED_AD_UNIT_PATH: ''
     };
 
     const STORAGE_KEYS = {
@@ -2793,7 +2900,19 @@
 
         elRevealExample.classList.add('hidden');
 
-        elRevealCard.classList.remove('hidden');
+        elRevealCard.classList.remove(
+          'hidden',
+          'animate-pop',
+          'revelio-pane-reveal',
+          'reveal-tier-T',
+          'reveal-tier-D',
+          'reveal-tier-P',
+          'reveal-tier-A',
+          'reveal-tier-E',
+          'reveal-tier-O'
+        );
+        void elRevealCard.offsetWidth; // restart magical reveal animation
+        elRevealCard.classList.add(`reveal-tier-${tier.code}`, 'revelio-pane-reveal');
         elNextQuestionBtn.focus();
       }
 
@@ -2927,6 +3046,77 @@
         }
 
         elArchiveModal.classList.remove('hidden');
+      }
+
+      function completeArchiveUnlock(dateKey) {
+        if (!dateKey) return;
+        if (!appState.unlockedArchiveDates.includes(dateKey)) {
+          appState.unlockedArchiveDates.push(dateKey);
+          saveAppState();
+        }
+        closeAdModal();
+        showToast(`Unlocked ${dateKey}!`);
+        startRound(dateKey, false);
+      }
+
+      /**
+       * Attempts to show a real Google Publisher Tag (GPT) rewarded web ad
+       * if CONFIG.REWARDED_AD_UNIT_PATH is set and the GPT SDK is loaded.
+       * Otherwise falls back smoothly to the simulated owl-post countdown modal.
+       */
+      function requestRewardedAdUnlock(dateKey) {
+        const adUnitPath = (CONFIG.REWARDED_AD_UNIT_PATH || '').trim();
+        const gptAvailable = Boolean(
+          adUnitPath &&
+          window.googletag &&
+          typeof window.googletag.cmd !== 'undefined' &&
+          window.googletag.enums &&
+          window.googletag.enums.OutOfPageFormat
+        );
+
+        if (!gptAvailable) {
+          requestRewardedAdUnlock(dateKey);
+          return;
+        }
+
+        elArchiveModal.classList.add('hidden');
+        showToast('Loading rewarded ad…');
+
+        window.googletag.cmd.push(() => {
+          const slot = window.googletag.defineOutOfPageSlot(
+            adUnitPath,
+            window.googletag.enums.OutOfPageFormat.REWARDED
+          );
+          if (!slot) {
+            startMockAdUnlock(dateKey);
+            return;
+          }
+
+          let rewardGranted = false;
+          const onReady = event => {
+            event.makeRewardedVisible();
+          };
+          const onGranted = () => {
+            rewardGranted = true;
+          };
+          const onClosed = () => {
+            window.googletag.pubads().removeEventListener('rewardedSlotReady', onReady);
+            window.googletag.pubads().removeEventListener('rewardedSlotGranted', onGranted);
+            window.googletag.pubads().removeEventListener('rewardedSlotClosed', onClosed);
+            window.googletag.destroySlots([slot]);
+            if (rewardGranted) {
+              completeArchiveUnlock(dateKey);
+            } else {
+              showToast('Ad closed before completion — archive remains locked.');
+            }
+          };
+
+          window.googletag.pubads().addEventListener('rewardedSlotReady', onReady);
+          window.googletag.pubads().addEventListener('rewardedSlotGranted', onGranted);
+          window.googletag.pubads().addEventListener('rewardedSlotClosed', onClosed);
+          slot.addService(window.googletag.pubads());
+          window.googletag.display(slot);
+        });
       }
 
       function startMockAdUnlock(dateKey) {
@@ -3095,7 +3285,7 @@
         const answersToShare = (!isPracticeMode && saved) ? saved.answers : roundAnswers;
         const scoreToShare = (!isPracticeMode && saved) ? saved.score : roundScore;
         const grid = answersToShare.map(a => (TIERS[a.tier] || TIERS.T).emoji).join('');
-        const text = `Revelio (${activeDateKey})\nScore: ${scoreToShare}/1400 — ${grade.code} (${grade.name})\n${grid}`;
+        const text = `Revelio (${activeDateKey})\nScore: ${scoreToShare}/1400 — ${grade.code} (${grade.name})\n${grid}\n${CONFIG.GAME_URL}`;
         if (copyToClipboard(text)) {
           showToast('Results copied to clipboard!');
         } else {
