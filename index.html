@@ -1026,6 +1026,69 @@
       }
     }
 
+    /* Answer Set Modal & Rarity Filter Chips */
+    .filter-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+    .filter-chip {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(9, 14, 28, 0.75);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .filter-chip:hover {
+      border-color: var(--gold);
+      color: var(--ivory);
+    }
+    .filter-chip.active {
+      background: rgba(245, 208, 97, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .answer-set-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .answer-set-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 14, 28, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .answer-set-canon {
+      font-size: 1rem;
+      color: var(--ivory);
+      font-weight: 600;
+    }
+    .answer-set-aliases {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .breakdown-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1077,9 +1140,9 @@
         </p>
 
         <div class="home-meta-row">
-          <span class="meta-chip">Date: <strong id="home-date-label">----/--/--</strong> UTC</span>
+          <span class="meta-chip">Date: <strong id="home-date-label">----/--/--</strong></span>
           <span class="meta-chip">Streak: <strong id="home-streak-label">0</strong></span>
-          <span class="meta-chip">Mode: <strong id="home-selection-mode">Seeded</strong></span>
+          <span class="meta-chip">High Score: <strong id="home-highscore-label">0</strong></span>
         </div>
 
         <div class="legend-strip" aria-label="Revelio Scoring Tiers">
@@ -1357,6 +1420,21 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETE ANSWER SET MODAL -->
+  <div id="answer-set-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="answer-set-modal-title">
+    <div class="modal-panel animate-pop">
+      <div class="modal-header">
+        <h2 id="answer-set-modal-title" style="color:var(--gold); font-size:1.15rem;">Complete Answer Set</h2>
+        <button id="close-answer-set-btn" type="button" class="modal-close" aria-label="Close Answer Set">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="answer-set-prompt" style="margin:0; font-size:1.05rem; color:var(--ivory); font-weight:600;"></p>
+        <div id="answer-set-filters" class="filter-chips-row" role="group" aria-label="Filter answers by rarity"></div>
+        <div id="answer-set-list" class="answer-set-list"></div>
       </div>
     </div>
   </div>
@@ -2310,7 +2388,12 @@
 
       const elHomeDateLabel = document.getElementById('home-date-label');
       const elHomeStreakLabel = document.getElementById('home-streak-label');
-      const elHomeSelectionMode = document.getElementById('home-selection-mode');
+      const elHomeHighScoreLabel = document.getElementById('home-highscore-label');
+      const elAnswerSetModal = document.getElementById('answer-set-modal');
+      const elCloseAnswerSetBtn = document.getElementById('close-answer-set-btn');
+      const elAnswerSetPrompt = document.getElementById('answer-set-prompt');
+      const elAnswerSetFilters = document.getElementById('answer-set-filters');
+      const elAnswerSetList = document.getElementById('answer-set-list');
       const elPlayTodayBtn = document.getElementById('play-today-btn');
       const elPracticeTodayBtn = document.getElementById('practice-today-btn');
       const elHomeArchiveBtn = document.getElementById('home-archive-btn');
@@ -2458,7 +2541,7 @@
 
         elDataSourceDot.className = `status-dot ${dataSourceInfo.dotClass}`;
         elDataSourceLabel.textContent = dataSourceInfo.label;
-        elHomeSelectionMode.textContent = modeLabelMap[selection.selectionMode] || 'Seeded';
+        // Home mode pill replaced by High Score pill
 
         const scheduledDates = new Set(
           questionBank.map(q => (q.date || '').trim()).filter(Boolean)
@@ -2552,6 +2635,9 @@
         const todayKey = getUTCDateKey(0);
         elHomeDateLabel.textContent = todayKey;
         elHomeStreakLabel.textContent = String(appState.streak || 0);
+        const historyEntries = Object.values(appState.history);
+        const bestScore = historyEntries.length ? Math.max(...historyEntries.map(e => e.score)) : 0;
+        if (elHomeHighScoreLabel) elHomeHighScoreLabel.textContent = bestScore.toLocaleString();
         updateDataSourceUI();
 
         const completedToday = Boolean(appState.history[todayKey]);
@@ -2665,6 +2751,7 @@
         const sampleO = tier.code !== 'O' ? pickSampleOutstanding(q) : null;
 
         const record = {
+          questionId: q.id,
           prompt: q.prompt,
           guess: timedOut ? 'No answer (timed out)' : skipped ? 'Skipped' : rawGuess,
           canonical: matchedObj ? matchedObj.canonical : 'Not matched',
@@ -2704,12 +2791,7 @@
         elRevealBadge.textContent = `${tier.code} — ${tier.name}`;
         elRevealPoints.textContent = `+${tier.points}`;
 
-        if (sampleO) {
-          elRevealExample.innerHTML = `<strong>Outstanding (O) example:</strong> ${escapeHtml(sampleO)}`;
-          elRevealExample.classList.remove('hidden');
-        } else {
-          elRevealExample.classList.add('hidden');
-        }
+        elRevealExample.classList.add('hidden');
 
         elRevealCard.classList.remove('hidden');
         elNextQuestionBtn.focus();
@@ -2771,6 +2853,11 @@
                 <span class="badge ${tier.cls}">${tier.code} • ${tier.name}</span>
                 <span class="breakdown-pts">+${item.points}</span>
               </div>
+            </div>
+            <div class="breakdown-actions">
+              <button type="button" class="btn btn-secondary btn-sm" data-view-answers="${idx}">
+                View Full Answer Set
+              </button>
             </div>
           `;
           elResultsBreakdown.appendChild(row);
@@ -2886,6 +2973,93 @@
         elResultsCountdown.textContent = str;
       }
 
+      let currentAnswerSetQuestion = null;
+      let currentRarityFilter = 'ALL';
+
+      function findQuestionForRecord(record) {
+        if (!record) return null;
+        if (record.questionId) {
+          const byId = questionBank.find(q => q.id === record.questionId);
+          if (byId) return byId;
+        }
+        return questionBank.find(q => q.prompt === record.prompt) || null;
+      }
+
+      function renderAnswerSetModal() {
+        const q = currentAnswerSetQuestion;
+        if (!q) return;
+        const answers = q.answers || [];
+        const tiersOrder = ['D', 'P', 'A', 'E', 'O'];
+
+        const counts = { ALL: answers.length, D: 0, P: 0, A: 0, E: 0, O: 0 };
+        answers.forEach(a => {
+          if (counts[a.tier] !== undefined) counts[a.tier]++;
+        });
+
+        elAnswerSetPrompt.textContent = q.prompt;
+        elAnswerSetFilters.innerHTML = '';
+
+        const allChip = document.createElement('button');
+        allChip.type = 'button';
+        allChip.className = `filter-chip${currentRarityFilter === 'ALL' ? ' active' : ''}`;
+        allChip.dataset.rarity = 'ALL';
+        allChip.textContent = `All (${counts.ALL})`;
+        elAnswerSetFilters.appendChild(allChip);
+
+        tiersOrder.forEach(code => {
+          if (counts[code] === 0) return;
+          const t = TIERS[code];
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `filter-chip${currentRarityFilter === code ? ' active' : ''}`;
+          chip.dataset.rarity = code;
+          chip.textContent = `${t.code} (${counts[code]})`;
+          elAnswerSetFilters.appendChild(chip);
+        });
+
+        const filtered = currentRarityFilter === 'ALL'
+          ? answers.slice().sort((a, b) => (TIER_COMMON_RANK[a.tier] ?? 9) - (TIER_COMMON_RANK[b.tier] ?? 9))
+          : answers.filter(a => a.tier === currentRarityFilter);
+
+        elAnswerSetList.innerHTML = '';
+        if (filtered.length === 0) {
+          elAnswerSetList.innerHTML = '<div style="color:var(--muted); text-align:center; padding:12px;">No answers in this rarity tier.</div>';
+          return;
+        }
+
+        filtered.forEach(ans => {
+          const t = TIERS[ans.tier] || TIERS.T;
+          const row = document.createElement('div');
+          row.className = 'answer-set-item';
+          const aliasText = (ans.aliases && ans.aliases.length > 0)
+            ? `<div class="answer-set-aliases">Also accepted: ${escapeHtml(ans.aliases.join(', '))}</div>`
+            : '';
+          row.innerHTML = `
+            <div>
+              <div class="answer-set-canon">${escapeHtml(ans.canonical)}</div>
+              ${aliasText}
+            </div>
+            <span class="badge ${t.cls}">${t.code} • ${t.points}</span>
+          `;
+          elAnswerSetList.appendChild(row);
+        });
+      }
+
+      function openAnswerSetModal(answerIndex) {
+        const saved = appState.history[activeDateKey];
+        const answersList = (!isPracticeMode && saved) ? saved.answers : roundAnswers;
+        const record = answersList[answerIndex];
+        const q = findQuestionForRecord(record);
+        if (!q) {
+          showToast('Full answer set not available for this question.');
+          return;
+        }
+        currentAnswerSetQuestion = q;
+        currentRarityFilter = 'ALL';
+        renderAnswerSetModal();
+        elAnswerSetModal.classList.remove('hidden');
+      }
+
       /* =====================================================================
        * 9. EVENT LISTENERS
        * ===================================================================== */
@@ -2927,6 +3101,25 @@
         } else {
           showToast('Could not copy automatically.');
         }
+      });
+
+      // Results breakdown: View Full Answer Set
+      elResultsBreakdown.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-view-answers]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.viewAnswers);
+        if (!Number.isNaN(idx)) openAnswerSetModal(idx);
+      });
+
+      elCloseAnswerSetBtn.addEventListener('click', () => elAnswerSetModal.classList.add('hidden'));
+      elAnswerSetModal.addEventListener('click', e => {
+        if (e.target === elAnswerSetModal) elAnswerSetModal.classList.add('hidden');
+      });
+      elAnswerSetFilters.addEventListener('click', e => {
+        const chip = e.target.closest('button[data-rarity]');
+        if (!chip) return;
+        currentRarityFilter = chip.dataset.rarity;
+        renderAnswerSetModal();
       });
 
       // Archive modal
