@@ -1,0 +1,3048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revelio — Daily Wizarding Trivia</title>
+  <!-- Google Fonts CSS only (with graceful system serif fallbacks for offline use) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-deep: #0b1020;
+      --bg-mid: #111830;
+      --bg-high: #161d36;
+      --card-bg: rgba(24, 31, 56, 0.88);
+      --card-border: rgba(245, 208, 97, 0.24);
+      --parchment-tint: rgba(248, 240, 220, 0.04);
+      --gold: #f5d061;
+      --gold-deep: #d4af37;
+      --ivory: #f8f4e8;
+      --muted: #9aa5c4;
+      --danger: #f43f5e;
+      --amber: #f59e0b;
+      --success: #34d399;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--ivory);
+      background:
+        radial-gradient(ellipse at top center, #1d2850 0%, var(--bg-high) 35%, var(--bg-mid) 68%, var(--bg-deep) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Subtle starlight dot field */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 8% 15%, rgba(245, 208, 97, 0.55), transparent),
+        radial-gradient(1px 1px at 22% 62%, rgba(248, 244, 232, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 38% 12%, rgba(248, 244, 232, 0.45), transparent),
+        radial-gradient(1px 1px at 54% 78%, rgba(245, 208, 97, 0.4), transparent),
+        radial-gradient(1.5px 1.5px at 72% 22%, rgba(248, 244, 232, 0.45), transparent),
+        radial-gradient(1px 1px at 86% 52%, rgba(245, 208, 97, 0.45), transparent),
+        radial-gradient(1.2px 1.2px at 14% 88%, rgba(248, 244, 232, 0.35), transparent),
+        radial-gradient(1px 1px at 92% 14%, rgba(248, 244, 232, 0.4), transparent),
+        radial-gradient(1px 1px at 64% 44%, rgba(245, 208, 97, 0.3), transparent),
+        radial-gradient(1.2px 1.2px at 30% 36%, rgba(248, 244, 232, 0.28), transparent);
+      opacity: 0.9;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+      letter-spacing: 0.03em;
+      margin: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Shell layout */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(245, 208, 97, 0.18);
+    }
+
+    .brand-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--gold);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-align: left;
+    }
+    .brand-link:hover {
+      color: #fde68a;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(245, 208, 97, 0.28);
+      color: var(--ivory);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+    .status-pill:hover {
+      border-color: var(--gold);
+      background: rgba(30, 41, 69, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+    .status-dot.live { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.75); }
+    .status-dot.cached { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.65); }
+    .status-dot.builtin { background: #60a5fa; box-shadow: 0 0 8px rgba(96, 165, 250, 0.65); }
+
+    /* Cards */
+    .card {
+      background: linear-gradient(180deg, rgba(29, 38, 68, 0.92) 0%, rgba(17, 24, 46, 0.95) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 248, 220, 0.06);
+      backdrop-filter: blur(8px);
+    }
+
+    @media (min-width: 560px) {
+      .card {
+        padding: 30px 28px;
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      border-radius: var(--radius-md);
+      padding: 12px 20px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      text-decoration: none;
+    }
+    .btn:focus-visible,
+    input:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f8df89 0%, #d9ab38 100%);
+      color: #141926;
+      box-shadow: 0 6px 22px rgba(245, 208, 97, 0.28);
+    }
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(245, 208, 97, 0.34);
+      color: var(--gold);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(34, 45, 76, 0.92);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--gold);
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.76rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-danger-outline {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: #fb7185;
+    }
+
+    /* Rarity Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .tier-T {
+      background: rgba(100, 116, 139, 0.22);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fca5a5;
+    }
+    .tier-D {
+      background: rgba(180, 112, 66, 0.24);
+      border: 1px solid rgba(217, 146, 94, 0.7);
+      color: #f4caa4;
+    }
+    .tier-P {
+      background: rgba(148, 163, 184, 0.2);
+      border: 1px solid rgba(203, 213, 225, 0.58);
+      color: #e2e8f0;
+    }
+    .tier-A {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      color: #6ee7b7;
+    }
+    .tier-E {
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(192, 132, 252, 0.7);
+      color: #e9d5ff;
+    }
+    .tier-O {
+      background: linear-gradient(135deg, rgba(245, 208, 97, 0.34), rgba(212, 175, 55, 0.22));
+      border: 1px solid #f5d061;
+      color: #fef08a;
+      box-shadow: 0 0 16px rgba(245, 208, 97, 0.35);
+      animation: goldGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes goldGlow {
+      0%, 100% { box-shadow: 0 0 10px rgba(245, 208, 97, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(245, 208, 97, 0.6); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      18%, 58% { transform: translateX(-7px); }
+      38%, 78% { transform: translateX(7px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.36s ease-in-out;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.06); }
+    }
+    .timer-urgent-pulse {
+      animation: pulseUrgent 0.75s ease-in-out infinite;
+    }
+
+    /* Home Screen */
+    .home-hero {
+      text-align: center;
+      padding: 10px 0 8px;
+    }
+    .home-crest {
+      font-size: 2.3rem;
+      line-height: 1;
+      margin-bottom: 10px;
+      color: var(--gold);
+      text-shadow: 0 0 24px rgba(245, 208, 97, 0.38);
+    }
+    .home-title {
+      font-size: clamp(2rem, 6vw, 2.9rem);
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .home-subtitle {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 480px;
+      margin: 0 auto 18px;
+    }
+    .home-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .meta-chip {
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(245, 208, 97, 0.22);
+      font-size: 0.92rem;
+      color: var(--ivory);
+    }
+    .meta-chip strong {
+      color: var(--gold);
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.85rem;
+    }
+
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 0 0 26px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 15, 30, 0.55);
+      border: 1px solid rgba(245, 208, 97, 0.14);
+    }
+
+    .home-cta-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 360px;
+      margin: 0 auto 20px;
+    }
+
+    .countdown-line {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .countdown-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--ivory);
+      font-size: 0.9rem;
+    }
+
+    /* Game View */
+    .archive-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 208, 97, 0.35);
+      color: #fde68a;
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .game-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .game-top-row .q-label {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .running-score-val {
+      color: var(--gold);
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(9, 13, 25, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b8860b, #f5d061);
+      transition: width 0.3s ease;
+    }
+
+    /* 30-second timer box */
+    .timer-box {
+      background: rgba(9, 14, 28, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 22px;
+    }
+    .timer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .timer-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+      transition: color 0.25s ease;
+    }
+    .timer-value.amber { color: #fb923c; }
+    .timer-value.danger { color: #fb7185; }
+
+    .timer-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(2, 6, 23, 0.9);
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--gold);
+      transition: width 0.95s linear, background-color 0.25s ease;
+    }
+    .timer-fill.amber { background: #f59e0b; }
+    .timer-fill.danger { background: #f43f5e; }
+
+    .question-prompt {
+      font-size: clamp(1.35rem, 4.2vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ivory);
+      margin-bottom: 8px;
+    }
+    .question-hint {
+      font-size: 0.98rem;
+      color: var(--muted);
+      font-style: italic;
+      margin: 0 0 20px;
+    }
+
+    /* Input form */
+    .guess-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 500px) {
+      .guess-form {
+        flex-direction: row;
+      }
+    }
+
+    .text-input {
+      flex: 1;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(148, 163, 184, 0.42);
+      background: rgba(8, 12, 26, 0.85);
+      color: var(--ivory);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.12rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .text-input::placeholder {
+      color: #64748b;
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(245, 208, 97, 0.2);
+    }
+    .text-input.input-error {
+      border-color: #fb7185;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.22);
+    }
+
+    .inline-feedback {
+      min-height: 22px;
+      margin-top: 8px;
+      font-size: 0.96rem;
+      color: #fda4af;
+      font-weight: 600;
+    }
+
+    .sub-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* Reveal Card */
+    .reveal-box {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 14, 29, 0.84);
+      border: 1px solid rgba(245, 208, 97, 0.28);
+    }
+    .reveal-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .reveal-kicker {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 4px;
+    }
+    .reveal-answer {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ivory);
+      margin: 0;
+    }
+    .reveal-note {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin: 4px 0 0;
+    }
+    .reveal-score-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .reveal-points {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .reveal-example {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 208, 97, 0.08);
+      border: 1px solid rgba(245, 208, 97, 0.22);
+      font-size: 0.94rem;
+      color: #fde68a;
+    }
+    .reveal-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Results Screen */
+    .results-hero {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .results-kicker {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #fde68a;
+      margin: 0 0 6px;
+    }
+    .results-rank {
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .results-score-line {
+      font-size: 1.15rem;
+      color: var(--ivory);
+      margin: 0 0 16px;
+    }
+    .results-score-line strong {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.7rem;
+      color: var(--gold);
+    }
+    .emoji-box {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 14, 28, 0.85);
+      border: 1px solid rgba(245, 208, 97, 0.25);
+      margin-bottom: 20px;
+    }
+    .emoji-grid {
+      font-size: 1.55rem;
+      letter-spacing: 0.18em;
+      user-select: all;
+    }
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .breakdown-item {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 14, 28, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .breakdown-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .breakdown-prompt {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: 0 0 4px;
+    }
+    .breakdown-guess {
+      font-size: 1.05rem;
+      color: var(--ivory);
+      margin: 0;
+    }
+    .breakdown-guess strong {
+      color: #fde68a;
+    }
+    .breakdown-sample {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      font-style: italic;
+    }
+    .breakdown-pts {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 0.96rem;
+      min-width: 58px;
+      text-align: right;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(3, 6, 16, 0.8);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #1b2442 0%, #111830 100%);
+      border: 1px solid rgba(245, 208, 97, 0.34);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(245, 208, 97, 0.16);
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.65rem;
+      line-height: 1;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+    .modal-close:hover {
+      color: var(--ivory);
+    }
+    .modal-body {
+      padding: 18px 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Stats & Archive Rows */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 460px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .stat-tile {
+      background: rgba(9, 14, 28, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .archive-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 14, 28, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .archive-date {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ivory);
+    }
+    .archive-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Data Source Info Box */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: rgba(9, 14, 28, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+    .info-label {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .info-val {
+      color: var(--ivory);
+      font-weight: 600;
+      margin-top: 1px;
+      word-break: break-word;
+    }
+    .error-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+      font-size: 0.88rem;
+    }
+    .code-snippet {
+      background: rgba(4, 8, 18, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .btn-row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Footer */
+    .app-footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 16px;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+
+    /* Initial Revelio 2-second magical reveal animation */
+    @keyframes revelioAppear {
+      0% {
+        opacity: 0;
+        filter: blur(10px) brightness(1.65);
+        transform: translateY(14px) scale(0.982);
+        text-shadow: 0 0 28px rgba(245, 208, 97, 0.85);
+      }
+      55% {
+        opacity: 0.92;
+        filter: blur(2px) brightness(1.22);
+        text-shadow: 0 0 18px rgba(245, 208, 97, 0.45);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0) brightness(1);
+        transform: translateY(0) scale(1);
+        text-shadow: none;
+      }
+    }
+
+    @keyframes revelioSweep {
+      0% {
+        opacity: 0;
+        transform: translateX(-120%) skewX(-18deg);
+      }
+      35% {
+        opacity: 0.55;
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(220%) skewX(-18deg);
+      }
+    }
+
+    body.revelio-boot .app-header,
+    body.revelio-boot #home-view,
+    body.revelio-boot .app-footer {
+      opacity: 0;
+    }
+
+    body.revelio-reveal .app-header {
+      animation: revelioAppear 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    body.revelio-reveal #home-view {
+      position: relative;
+      overflow: hidden;
+      animation: revelioAppear 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+    }
+
+    body.revelio-reveal #home-view::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(245, 208, 97, 0.22) 50%,
+        transparent 100%
+      );
+      pointer-events: none;
+      animation: revelioSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+    }
+
+    body.revelio-reveal #home-view .home-crest {
+      animation: revelioAppear 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+    }
+    body.revelio-reveal #home-view .home-title {
+      animation: revelioAppear 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.62s both;
+    }
+    body.revelio-reveal #home-view .home-subtitle {
+      animation: revelioAppear 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
+    }
+    body.revelio-reveal #home-view .home-meta-row {
+      animation: revelioAppear 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.98s both;
+    }
+    body.revelio-reveal #home-view .legend-strip {
+      animation: revelioAppear 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.15s both;
+    }
+    body.revelio-reveal #home-view .home-cta-group {
+      animation: revelioAppear 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.32s both;
+    }
+    body.revelio-reveal #home-view .countdown-line,
+    body.revelio-reveal .app-footer {
+      animation: revelioAppear 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.48s both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.revelio-boot .app-header,
+      body.revelio-boot #home-view,
+      body.revelio-boot .app-footer {
+        opacity: 1;
+      }
+      body.revelio-reveal .app-header,
+      body.revelio-reveal #home-view,
+      body.revelio-reveal #home-view::after,
+      body.revelio-reveal #home-view .home-crest,
+      body.revelio-reveal #home-view .home-title,
+      body.revelio-reveal #home-view .home-subtitle,
+      body.revelio-reveal #home-view .home-meta-row,
+      body.revelio-reveal #home-view .legend-strip,
+      body.revelio-reveal #home-view .home-cta-group,
+      body.revelio-reveal #home-view .countdown-line,
+      body.revelio-reveal .app-footer {
+        animation: none !important;
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #0f172a;
+      border: 1px solid rgba(245, 208, 97, 0.6);
+      color: #fde68a;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body class="revelio-boot">
+  <div class="starfield" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Persistent Header -->
+    <header class="app-header">
+      <button id="home-brand-btn" type="button" class="brand-link" title="Return to Home">
+        <span>✦</span>
+        <span>Revelio</span>
+      </button>
+
+      <div class="header-actions">
+        <button id="data-source-btn" type="button" class="status-pill" title="Manage Question Data Source">
+          <span id="data-source-dot" class="status-dot builtin"></span>
+          <span id="data-source-label">Built-in Bank</span>
+        </button>
+        <button id="header-archive-btn" type="button" class="btn btn-secondary btn-sm">
+          Archive
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="home-view" class="card animate-pop">
+      <div class="home-hero">
+        <div class="home-crest" aria-hidden="true">🦉</div>
+        <h1 class="home-title">Revelio</h1>
+        <p class="home-subtitle">
+          A daily reverse-trivia exam. Seven open-ended questions, 30 seconds each. The more obscure your correct answer, the higher your grade.
+        </p>
+
+        <div class="home-meta-row">
+          <span class="meta-chip">Date: <strong id="home-date-label">----/--/--</strong> UTC</span>
+          <span class="meta-chip">Streak: <strong id="home-streak-label">0</strong></span>
+          <span class="meta-chip">Mode: <strong id="home-selection-mode">Seeded</strong></span>
+        </div>
+
+        <div class="legend-strip" aria-label="Revelio Scoring Tiers">
+          <span class="badge tier-T">T • 0</span>
+          <span class="badge tier-D">D • 10</span>
+          <span class="badge tier-P">P • 25</span>
+          <span class="badge tier-A">A • 50</span>
+          <span class="badge tier-E">E • 100</span>
+          <span class="badge tier-O">O • 200</span>
+        </div>
+
+        <div class="home-cta-group">
+          <button id="play-today-btn" type="button" class="btn btn-gold">
+            Play Today's 7 Questions
+          </button>
+          <button id="practice-today-btn" type="button" class="btn btn-secondary hidden">
+            Play Again (Practice)
+          </button>
+          <button id="home-archive-btn" type="button" class="btn btn-secondary">
+            Browse 7-Day Archive
+          </button>
+        </div>
+
+        <p class="countdown-line">
+          Next daily exam in <span id="home-countdown" class="countdown-mono">--:--:--</span> UTC
+        </p>
+      </div>
+    </main>
+
+    <!-- GAME VIEW -->
+    <section id="game-view" class="hidden" aria-live="polite">
+      <div id="round-mode-banner" class="archive-banner hidden">
+        <span id="round-mode-banner-text">Playing Archived Round</span>
+        <button id="exit-round-btn" type="button" class="btn btn-ghost btn-sm" style="color:#fde68a; text-decoration:underline;">
+          Exit to Home
+        </button>
+      </div>
+
+      <div class="card animate-pop">
+        <div class="game-top-row">
+          <span id="question-progress-label" class="q-label">Question 1 of 7</span>
+          <span>Score: <span id="running-score" class="running-score-val">0</span></span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill" style="width: 14.28%;"></div>
+        </div>
+
+        <!-- 30-Second Per-Question Timer -->
+        <div class="timer-box">
+          <div class="timer-header">
+            <span>⏳ Time Remaining</span>
+            <span id="timer-value" class="timer-value">30s</span>
+          </div>
+          <div class="timer-track">
+            <div id="timer-fill" class="timer-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <h2 id="question-prompt" class="question-prompt">Preparing your exam…</h2>
+        <p id="question-hint" class="question-hint">
+          Minor spelling slips are forgiven. Unrecognized answers let you try again until time runs out.
+        </p>
+
+        <form id="guess-form" class="guess-form" novalidate>
+          <input
+            id="guess-input"
+            type="text"
+            class="text-input"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Type your answer..."
+          />
+          <button id="submit-guess-btn" type="submit" class="btn btn-gold">
+            Submit
+          </button>
+        </form>
+
+        <div id="inline-feedback" class="inline-feedback" role="alert"></div>
+
+        <div id="pre-reveal-actions" class="sub-actions">
+          <span id="attempt-counter">Keep guessing if it's not recognized.</span>
+          <button id="skip-question-btn" type="button" class="btn btn-ghost btn-sm">
+            Give Up (0 pts)
+          </button>
+        </div>
+
+        <!-- Reveal Card -->
+        <div id="reveal-card" class="reveal-box hidden animate-pop">
+          <div class="reveal-top">
+            <div>
+              <p id="reveal-kicker" class="reveal-kicker">Result</p>
+              <p id="reveal-answer" class="reveal-answer">—</p>
+              <p id="reveal-note" class="reveal-note"></p>
+            </div>
+            <div class="reveal-score-block">
+              <span id="reveal-badge" class="badge tier-T">T — Troll</span>
+              <span id="reveal-points" class="reveal-points">+0</span>
+            </div>
+          </div>
+          <div id="reveal-example" class="reveal-example hidden"></div>
+          <div class="reveal-footer">
+            <button id="next-question-btn" type="button" class="btn btn-gold">
+              Next Question →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="results-view" class="hidden animate-pop">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="results-hero">
+          <p id="results-kicker" class="results-kicker">Exam Complete</p>
+          <h2 id="results-rank" class="results-rank">O — Outstanding</h2>
+          <p class="results-score-line">
+            Total Score: <strong id="results-score">0</strong> / 1,400
+          </p>
+          <div class="emoji-box">
+            <div id="results-emoji-grid" class="emoji-grid"></div>
+          </div>
+          <div class="results-actions">
+            <button id="share-results-btn" type="button" class="btn btn-gold">
+              Share Results
+            </button>
+            <button id="results-archive-btn" type="button" class="btn btn-secondary">
+              7-Day Archive
+            </button>
+            <button id="results-home-btn" type="button" class="btn btn-secondary">
+              Home
+            </button>
+          </div>
+          <p class="countdown-line" style="margin-top:16px;">
+            Next daily exam in <span id="results-countdown" class="countdown-mono">--:--:--</span> UTC
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--gold); font-size:1.1rem;">Question Breakdown</h3>
+        <div id="results-breakdown" class="breakdown-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="app-footer">
+    Unofficial fan-made trivia game — not affiliated with Wizarding World or Warner Bros.
+  </footer>
+
+  <!-- ARCHIVE MODAL -->
+  <div id="archive-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="archive-modal-title">
+    <div class="modal-panel animate-pop">
+      <div class="modal-header">
+        <h2 id="archive-modal-title" style="color:var(--gold); font-size:1.2rem;">History &amp; 7-Day Archive</h2>
+        <button id="close-archive-btn" type="button" class="modal-close" aria-label="Close Archive">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div id="stat-played" class="stat-num">0</div>
+            <div class="stat-label">Played</div>
+          </div>
+          <div class="stat-tile">
+            <div id="stat-streak" class="stat-num">0</div>
+            <div class="stat-label">Streak</div>
+          </div>
+          <div class="stat-tile">
+            <div id="stat-best" class="stat-num">0</div>
+            <div class="stat-label">Best Score</div>
+          </div>
+          <div class="stat-tile">
+            <div id="stat-avg" class="stat-num">0</div>
+            <div class="stat-label">Average</div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size:0.85rem; color:var(--muted); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.06em;">
+            Past 7 UTC Days
+          </h3>
+          <div id="archive-list" class="archive-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOCK REWARDED AD MODAL -->
+  <div id="ad-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ad-modal-title">
+    <div class="modal-panel animate-pop" style="max-width:440px;">
+      <div class="modal-header">
+        <h2 id="ad-modal-title" style="color:var(--gold); font-size:1.1rem;">Sponsored Owl Post</h2>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-size:2.4rem;">🦉</div>
+        <p id="ad-status-text" style="margin:0; font-size:1.05rem;">
+          Simulated rewarded video ad — unlocking archive in <strong id="ad-countdown" style="color:var(--gold);">5</strong>s…
+        </p>
+        <div class="timer-track" style="height:10px;">
+          <div id="ad-progress-fill" class="timer-fill" style="width:0%; transition:width 0.9s linear;"></div>
+        </div>
+        <div class="btn-row-wrap" style="justify-content:center; margin-top:6px;">
+          <button id="ad-cancel-btn" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+          <button id="ad-unlock-btn" type="button" class="btn btn-gold btn-sm" disabled>
+            Unlocking…
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA SOURCE SETTINGS MODAL -->
+  <div id="data-source-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ds-modal-title">
+    <div class="modal-panel animate-pop">
+      <div class="modal-header">
+        <h2 id="ds-modal-title" style="color:var(--gold); font-size:1.15rem;">Question Data Source</h2>
+        <button id="close-ds-btn" type="button" class="modal-close" aria-label="Close Data Source Modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-grid">
+          <div>
+            <div class="info-label">Active Source</div>
+            <div id="ds-source-val" class="info-val">Built-in Bank</div>
+          </div>
+          <div>
+            <div class="info-label">Today's Selection</div>
+            <div id="ds-selection-val" class="info-val">Seeded Fallback</div>
+          </div>
+          <div>
+            <div class="info-label">Questions Loaded</div>
+            <div id="ds-count-val" class="info-val">12</div>
+          </div>
+          <div>
+            <div class="info-label">Scheduled Dates</div>
+            <div id="ds-dates-val" class="info-val">0</div>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <div class="info-label">Last Fetch</div>
+            <div id="ds-fetch-time-val" class="info-val">Never (using built-in fallback)</div>
+          </div>
+        </div>
+
+        <div id="ds-error-box" class="error-box hidden"></div>
+
+        <div>
+          <div class="info-label" style="margin-bottom:6px;">
+            Configured Google Sheets CSV URL (Locked)
+          </div>
+          <div class="code-snippet" id="ds-locked-url-val"></div>
+        </div>
+
+        <div class="btn-row-wrap">
+          <button id="ds-retry-fetch-btn" type="button" class="btn btn-gold btn-sm">
+            Retry Live Fetch
+          </button>
+          <button id="ds-clear-cache-btn" type="button" class="btn btn-danger-outline btn-sm">
+            Clear Cache
+          </button>
+        </div>
+
+        <div style="border-top:1px solid rgba(148,163,184,0.18); padding-top:14px;">
+          <div class="info-label" style="margin-bottom:6px;">Starter Template &amp; Format</div>
+          <p style="margin:0 0 8px; font-size:0.88rem; color:var(--muted);">
+            Use a single Google Sheets tab with columns: <strong>date, question_id, prompt, canonical, aliases, tier</strong>. Leave <code>date</code> blank to put a question in the general seeded pool.
+          </p>
+          <div class="code-snippet" id="sample-csv-snippet">date,question_id,prompt,canonical,aliases,tier
+,spells-01,"Name a Harry Potter spell or charm.",Expelliarmus,"disarming charm,expeliarmus",D
+2026-12-24,spells-01,"Name a Harry Potter spell or charm.",Waddiwasi,"",O</div>
+          <div class="btn-row-wrap" style="margin-top:10px;">
+            <button id="ds-download-csv-btn" type="button" class="btn btn-secondary btn-sm">
+              Download Starter CSV
+            </button>
+            <button id="ds-copy-csv-btn" type="button" class="btn btn-secondary btn-sm">
+              Copy Sample CSV Row
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+     * 1. CONFIGURATION & DATA SOURCE
+     * ========================================================================= */
+    const CONFIG = {
+      SHEET_CSV_URL: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRak3klkyQOmUO3jWKZTyNEGvd8Cb8Pf2OGJwfbmB0BbiRtif7hcwGpOiwG9vwhcDEEcgwmNJK7-kn4/pub?output=csv', // Hardcoded published Google Sheets CSV URL
+      QUESTIONS_PER_ROUND: 7,
+      SECONDS_PER_QUESTION: 30,
+      FETCH_TIMEOUT_MS: 6000,
+      CACHE_TTL_MS: 1000 * 60 * 5, // 5-minute cache freshness hint
+      ARCHIVE_DAYS: 7
+    };
+
+    const STORAGE_KEYS = {
+      STATE: 'revelio_state_v1',
+      SHEET_URL: 'revelio_sheet_url',
+      CSV_CACHE: 'revelio_csv_cache'
+    };
+
+    const TIERS = {
+      T: { code: 'T', name: 'Troll', points: 0, emoji: '⬛', cls: 'tier-T' },
+      D: { code: 'D', name: 'Dreadful', points: 10, emoji: '🟫', cls: 'tier-D' },
+      P: { code: 'P', name: 'Poor', points: 25, emoji: '⬜', cls: 'tier-P' },
+      A: { code: 'A', name: 'Acceptable', points: 50, emoji: '🟩', cls: 'tier-A' },
+      E: { code: 'E', name: 'Exceeds Expectations', points: 100, emoji: '🟪', cls: 'tier-E' },
+      O: { code: 'O', name: 'Outstanding', points: 200, emoji: '🟨', cls: 'tier-O' }
+    };
+
+    /* =========================================================================
+     * 2. BUILT-IN FALLBACK BANK (12 QUESTIONS, 14–22 ANSWERS EACH)
+     *    date: '' leaves all 12 in the pool so date-seeded selection works
+     *    consistently across today and every day in the 7-day archive.
+     * ========================================================================= */
+    const BUILTIN_BANK = [
+      {
+        id: 'spells-01',
+        date: '',
+        prompt: 'Name a Harry Potter spell or charm.',
+        answers: [
+          { canonical: 'Expelliarmus', aliases: ['disarming charm'], tier: 'D' },
+          { canonical: 'Wingardium Leviosa', aliases: ['leviosa', 'levitation charm'], tier: 'D' },
+          { canonical: 'Lumos', aliases: ['wand lighting charm'], tier: 'D' },
+          { canonical: 'Expecto Patronum', aliases: ['patronus charm', 'patronus'], tier: 'D' },
+          { canonical: 'Avada Kedavra', aliases: ['killing curse'], tier: 'D' },
+          { canonical: 'Alohomora', aliases: ['unlocking charm'], tier: 'P' },
+          { canonical: 'Accio', aliases: ['summoning charm'], tier: 'P' },
+          { canonical: 'Stupefy', aliases: ['stunning spell'], tier: 'P' },
+          { canonical: 'Obliviate', aliases: ['memory charm'], tier: 'P' },
+          { canonical: 'Protego', aliases: ['shield charm'], tier: 'P' },
+          { canonical: 'Reparo', aliases: ['mending charm'], tier: 'A' },
+          { canonical: 'Riddikulus', aliases: ['boggart banishing spell'], tier: 'A' },
+          { canonical: 'Petrificus Totalus', aliases: ['full body bind'], tier: 'A' },
+          { canonical: 'Sectumsempra', aliases: [], tier: 'A' },
+          { canonical: 'Muffliato', aliases: [], tier: 'E' },
+          { canonical: 'Finite Incantatem', aliases: ['finite'], tier: 'E' },
+          { canonical: 'Langlock', aliases: [], tier: 'E' },
+          { canonical: 'Scourgify', aliases: [], tier: 'E' },
+          { canonical: 'Waddiwasi', aliases: [], tier: 'O' },
+          { canonical: 'Anapneo', aliases: [], tier: 'O' },
+          { canonical: 'Ferula', aliases: [], tier: 'O' },
+          { canonical: 'Episkey', aliases: [], tier: 'O' }
+        ]
+      },
+      {
+        id: 'order-01',
+        date: '',
+        prompt: 'Name a member of the Order of the Phoenix.',
+        answers: [
+          { canonical: 'Albus Dumbledore', aliases: ['dumbledore', 'albus'], tier: 'D' },
+          { canonical: 'Sirius Black', aliases: ['sirius', 'padfoot'], tier: 'D' },
+          { canonical: 'Remus Lupin', aliases: ['lupin', 'moony', 'remus'], tier: 'D' },
+          { canonical: 'Rubeus Hagrid', aliases: ['hagrid'], tier: 'D' },
+          { canonical: 'Molly Weasley', aliases: ['molly', 'mrs weasley'], tier: 'P' },
+          { canonical: 'Arthur Weasley', aliases: ['arthur', 'mr weasley'], tier: 'P' },
+          { canonical: 'James Potter', aliases: ['james', 'prongs'], tier: 'P' },
+          { canonical: 'Lily Potter', aliases: ['lily', 'lily evans'], tier: 'P' },
+          { canonical: 'Severus Snape', aliases: ['snape', 'severus'], tier: 'P' },
+          { canonical: 'Alastor Moody', aliases: ['mad eye moody', 'moody', 'alastor'], tier: 'A' },
+          { canonical: 'Nymphadora Tonks', aliases: ['tonks', 'nymphadora'], tier: 'A' },
+          { canonical: 'Kingsley Shacklebolt', aliases: ['kingsley', 'shacklebolt'], tier: 'A' },
+          { canonical: 'Arabella Figg', aliases: ['mrs figg', 'figg'], tier: 'A' },
+          { canonical: 'Mundungus Fletcher', aliases: ['mundungus', 'dung', 'fletcher'], tier: 'E' },
+          { canonical: 'Emmeline Vance', aliases: ['emmeline'], tier: 'E' },
+          { canonical: 'Sturgis Podmore', aliases: ['sturgis', 'podmore'], tier: 'E' },
+          { canonical: 'Dedalus Diggle', aliases: ['dedalus', 'diggle'], tier: 'E' },
+          { canonical: 'Elphias Doge', aliases: ['elphias', 'doge'], tier: 'O' },
+          { canonical: 'Hestia Jones', aliases: ['hestia'], tier: 'O' },
+          { canonical: 'Marlene McKinnon', aliases: ['marlene', 'mckinnon'], tier: 'O' },
+          { canonical: 'Dorcas Meadowes', aliases: ['dorcas', 'meadowes'], tier: 'O' }
+        ]
+      },
+      {
+        id: 'professors-01',
+        date: '',
+        prompt: 'Name a Hogwarts professor (past or present).',
+        answers: [
+          { canonical: 'Albus Dumbledore', aliases: ['dumbledore'], tier: 'D' },
+          { canonical: 'Minerva McGonagall', aliases: ['mcgonagall', 'minerva'], tier: 'D' },
+          { canonical: 'Severus Snape', aliases: ['snape'], tier: 'D' },
+          { canonical: 'Rubeus Hagrid', aliases: ['hagrid'], tier: 'D' },
+          { canonical: 'Remus Lupin', aliases: ['lupin'], tier: 'P' },
+          { canonical: 'Gilderoy Lockhart', aliases: ['lockhart', 'gilderoy'], tier: 'P' },
+          { canonical: 'Quirinus Quirrell', aliases: ['quirrell', 'quirinus'], tier: 'P' },
+          { canonical: 'Sybill Trelawney', aliases: ['trelawney', 'sybill'], tier: 'P' },
+          { canonical: 'Filius Flitwick', aliases: ['flitwick', 'filius'], tier: 'P' },
+          { canonical: 'Pomona Sprout', aliases: ['sprout', 'pomona'], tier: 'A' },
+          { canonical: 'Horace Slughorn', aliases: ['slughorn', 'horace'], tier: 'A' },
+          { canonical: 'Rolanda Hooch', aliases: ['hooch', 'madam hooch'], tier: 'A' },
+          { canonical: 'Cuthbert Binns', aliases: ['binns', 'cuthbert'], tier: 'A' },
+          { canonical: 'Aurora Sinistra', aliases: ['sinistra', 'aurora'], tier: 'E' },
+          { canonical: 'Charity Burbage', aliases: ['burbage', 'charity'], tier: 'E' },
+          { canonical: 'Alecto Carrow', aliases: ['alecto'], tier: 'E' },
+          { canonical: 'Septima Vector', aliases: ['vector', 'septima'], tier: 'O' },
+          { canonical: 'Bathsheda Babbling', aliases: ['babbling', 'bathsheda'], tier: 'O' },
+          { canonical: 'Silvanus Kettleburn', aliases: ['kettleburn', 'silvanus'], tier: 'O' },
+          { canonical: 'Galatea Merrythought', aliases: ['merrythought', 'galatea'], tier: 'O' }
+        ]
+      },
+      {
+        id: 'creatures-01',
+        date: '',
+        prompt: 'Name a magical creature from the wizarding world.',
+        answers: [
+          { canonical: 'Hippogriff', aliases: ['buckbeak'], tier: 'D' },
+          { canonical: 'Phoenix', aliases: ['fawkes'], tier: 'D' },
+          { canonical: 'Dragon', aliases: ['hungarian horntail', 'norwegian ridgeback'], tier: 'D' },
+          { canonical: 'Unicorn', aliases: [], tier: 'D' },
+          { canonical: 'House-Elf', aliases: ['house elf', 'dobby', 'kreacher'], tier: 'P' },
+          { canonical: 'Basilisk', aliases: [], tier: 'P' },
+          { canonical: 'Dementor', aliases: ['dementors'], tier: 'P' },
+          { canonical: 'Boggart', aliases: [], tier: 'P' },
+          { canonical: 'Thestral', aliases: ['thestrals'], tier: 'P' },
+          { canonical: 'Niffler', aliases: ['nifflers'], tier: 'A' },
+          { canonical: 'Acromantula', aliases: ['aragog'], tier: 'A' },
+          { canonical: 'Bowtruckle', aliases: ['pickett'], tier: 'A' },
+          { canonical: 'Blast-Ended Skrewt', aliases: ['blast ended skrewt', 'skrewt'], tier: 'A' },
+          { canonical: 'Occamy', aliases: [], tier: 'E' },
+          { canonical: 'Demiguise', aliases: [], tier: 'E' },
+          { canonical: 'Erumpent', aliases: [], tier: 'E' },
+          { canonical: 'Billywig', aliases: [], tier: 'E' },
+          { canonical: 'Fwooper', aliases: [], tier: 'O' },
+          { canonical: 'Ashwinder', aliases: [], tier: 'O' },
+          { canonical: 'Lethifold', aliases: [], tier: 'O' },
+          { canonical: 'Chizpurfle', aliases: [], tier: 'O' }
+        ]
+      },
+      {
+        id: 'potions-01',
+        date: '',
+        prompt: 'Name a potion or elixir.',
+        answers: [
+          { canonical: 'Polyjuice Potion', aliases: ['polyjuice'], tier: 'D' },
+          { canonical: 'Felix Felicis', aliases: ['liquid luck'], tier: 'D' },
+          { canonical: 'Amortentia', aliases: ['love potion'], tier: 'D' },
+          { canonical: 'Veritaserum', aliases: ['truth serum'], tier: 'P' },
+          { canonical: 'Wolfsbane Potion', aliases: ['wolfsbane'], tier: 'P' },
+          { canonical: 'Skele-Gro', aliases: ['skelegro', 'skele gro'], tier: 'P' },
+          { canonical: 'Draught of Living Death', aliases: ['living death'], tier: 'P' },
+          { canonical: 'Elixir of Life', aliases: [], tier: 'A' },
+          { canonical: 'Pepperup Potion', aliases: ['pepperup'], tier: 'A' },
+          { canonical: 'Draught of Peace', aliases: [], tier: 'A' },
+          { canonical: 'Swelling Solution', aliases: [], tier: 'A' },
+          { canonical: 'Confusing Concoction', aliases: [], tier: 'E' },
+          { canonical: 'Befuddlement Draught', aliases: [], tier: 'E' },
+          { canonical: "Sleekeazy's Hair Potion", aliases: ['sleekeazy', 'sleekeazys'], tier: 'E' },
+          { canonical: 'Shrinking Solution', aliases: [], tier: 'E' },
+          { canonical: 'Babbling Beverage', aliases: [], tier: 'O' },
+          { canonical: 'Wideye Potion', aliases: ['awakening potion', 'wideye'], tier: 'O' },
+          { canonical: 'Hiccoughing Solution', aliases: ['hiccoughing'], tier: 'O' },
+          { canonical: 'Calming Draught', aliases: [], tier: 'O' }
+        ]
+      },
+      {
+        id: 'shops-01',
+        date: '',
+        prompt: 'Name a shop or establishment in Diagon Alley or Hogsmeade.',
+        answers: [
+          { canonical: 'Ollivanders', aliases: ['ollivander', 'ollivanders wand shop'], tier: 'D' },
+          { canonical: 'Gringotts', aliases: ['gringotts bank'], tier: 'D' },
+          { canonical: 'The Leaky Cauldron', aliases: ['leaky cauldron'], tier: 'D' },
+          { canonical: 'Three Broomsticks', aliases: ['the three broomsticks'], tier: 'D' },
+          { canonical: 'Honeydukes', aliases: ['honeydukes sweetshop'], tier: 'P' },
+          { canonical: "Weasleys' Wizard Wheezes", aliases: ['wizard wheezes', 'www'], tier: 'P' },
+          { canonical: 'Flourish and Blotts', aliases: ['flourish & blotts'], tier: 'P' },
+          { canonical: "Zonko's Joke Shop", aliases: ['zonkos', 'zonko'], tier: 'P' },
+          { canonical: 'Borgin and Burkes', aliases: ['borgin & burkes'], tier: 'A' },
+          { canonical: "Hog's Head", aliases: ['hogs head'], tier: 'A' },
+          { canonical: "Madam Malkin's", aliases: ['madam malkins', 'malkins'], tier: 'A' },
+          { canonical: 'Eeylops Owl Emporium', aliases: ['eeylops', 'owl emporium'], tier: 'A' },
+          { canonical: "Florean Fortescue's Ice Cream Parlour", aliases: ['florean fortescue', 'fortescues'], tier: 'E' },
+          { canonical: "Madam Puddifoot's Tea Shop", aliases: ['puddifoots', 'madam puddifoots'], tier: 'E' },
+          { canonical: 'Dervish and Banges', aliases: ['dervish & banges'], tier: 'E' },
+          { canonical: 'Gladrags Wizardwear', aliases: ['gladrags'], tier: 'E' },
+          { canonical: "Scrivenshaft's Quill Shop", aliases: ['scrivenshafts', 'scrivenshaft'], tier: 'O' },
+          { canonical: 'Twilfitt and Tattings', aliases: ['twilfitt & tattings'], tier: 'O' },
+          { canonical: 'Spintwitches Sporting Needs', aliases: ['spintwitches'], tier: 'O' }
+        ]
+      },
+      {
+        id: 'da-01',
+        date: '',
+        prompt: "Name a member of Dumbledore's Army.",
+        answers: [
+          { canonical: 'Harry Potter', aliases: ['harry'], tier: 'D' },
+          { canonical: 'Hermione Granger', aliases: ['hermione'], tier: 'D' },
+          { canonical: 'Ron Weasley', aliases: ['ron'], tier: 'D' },
+          { canonical: 'Neville Longbottom', aliases: ['neville'], tier: 'D' },
+          { canonical: 'Luna Lovegood', aliases: ['luna'], tier: 'P' },
+          { canonical: 'Ginny Weasley', aliases: ['ginny'], tier: 'P' },
+          { canonical: 'Fred Weasley', aliases: ['fred'], tier: 'P' },
+          { canonical: 'George Weasley', aliases: ['george'], tier: 'P' },
+          { canonical: 'Cho Chang', aliases: ['cho'], tier: 'P' },
+          { canonical: 'Dean Thomas', aliases: ['dean'], tier: 'A' },
+          { canonical: 'Seamus Finnigan', aliases: ['seamus'], tier: 'A' },
+          { canonical: 'Lavender Brown', aliases: ['lavender'], tier: 'A' },
+          { canonical: 'Colin Creevey', aliases: ['colin'], tier: 'A' },
+          { canonical: 'Ernie Macmillan', aliases: ['ernie', 'macmillan'], tier: 'E' },
+          { canonical: 'Hannah Abbott', aliases: ['hannah', 'abbott'], tier: 'E' },
+          { canonical: 'Justin Finch-Fletchley', aliases: ['justin', 'finch fletchley'], tier: 'E' },
+          { canonical: 'Zacharias Smith', aliases: ['zacharias'], tier: 'E' },
+          { canonical: 'Marietta Edgecombe', aliases: ['marietta', 'edgecombe'], tier: 'O' },
+          { canonical: 'Terry Boot', aliases: ['terry'], tier: 'O' },
+          { canonical: 'Michael Corner', aliases: ['michael'], tier: 'O' },
+          { canonical: 'Anthony Goldstein', aliases: ['anthony', 'goldstein'], tier: 'O' }
+        ]
+      },
+      {
+        id: 'ghosts-01',
+        date: '',
+        prompt: 'Name a ghost, poltergeist, or spirit at Hogwarts.',
+        answers: [
+          { canonical: 'Nearly Headless Nick', aliases: ['sir nicholas', 'nick'], tier: 'D' },
+          { canonical: 'Moaning Myrtle', aliases: ['myrtle', 'myrtle warren'], tier: 'D' },
+          { canonical: 'Peeves', aliases: ['peeves the poltergeist'], tier: 'D' },
+          { canonical: 'The Bloody Baron', aliases: ['bloody baron', 'baron'], tier: 'P' },
+          { canonical: 'The Fat Friar', aliases: ['fat friar'], tier: 'P' },
+          { canonical: 'The Grey Lady', aliases: ['grey lady', 'helena ravenclaw', 'helena'], tier: 'P' },
+          { canonical: 'Professor Binns', aliases: ['cuthbert binns', 'binns'], tier: 'A' },
+          { canonical: 'Sir Patrick Delaney-Podmore', aliases: ['sir patrick', 'delaney podmore'], tier: 'A' },
+          { canonical: 'Headless Hunt', aliases: [], tier: 'A' },
+          { canonical: 'Sir Nicholas de Mimsy-Porpington', aliases: ['de mimsy porpington'], tier: 'E' },
+          { canonical: 'The Wailing Widow', aliases: ['wailing widow'], tier: 'E' },
+          { canonical: 'Sir Proper', aliases: ['sir properly decapitated podmore'], tier: 'O' },
+          { canonical: 'Edgar Stroulger', aliases: [], tier: 'O' },
+          { canonical: 'Dumbledore Portrait', aliases: [], tier: 'O' }
+        ]
+      },
+      {
+        id: 'deatheaters-01',
+        date: '',
+        prompt: 'Name a Death Eater or supporter of Voldemort.',
+        answers: [
+          { canonical: 'Bellatrix Lestrange', aliases: ['bellatrix', 'lestrange'], tier: 'D' },
+          { canonical: 'Lucius Malfoy', aliases: ['lucius'], tier: 'D' },
+          { canonical: 'Draco Malfoy', aliases: ['draco'], tier: 'D' },
+          { canonical: 'Peter Pettigrew', aliases: ['wormtail', 'pettigrew'], tier: 'D' },
+          { canonical: 'Severus Snape', aliases: ['snape'], tier: 'P' },
+          { canonical: 'Barty Crouch Jr.', aliases: ['barty crouch jr', 'crouch jr'], tier: 'P' },
+          { canonical: 'Fenrir Greyback', aliases: ['greyback', 'fenrir'], tier: 'P' },
+          { canonical: 'Narcissa Malfoy', aliases: ['narcissa'], tier: 'P' },
+          { canonical: 'Regulus Black', aliases: ['regulus', 'rab'], tier: 'A' },
+          { canonical: 'Igor Karkaroff', aliases: ['karkaroff', 'igor'], tier: 'A' },
+          { canonical: 'Antonin Dolohov', aliases: ['dolohov', 'antonin'], tier: 'A' },
+          { canonical: 'Corban Yaxley', aliases: ['yaxley', 'corban'], tier: 'A' },
+          { canonical: 'Alecto Carrow', aliases: ['alecto'], tier: 'E' },
+          { canonical: 'Amycus Carrow', aliases: ['amycus'], tier: 'E' },
+          { canonical: 'Thorfinn Rowle', aliases: ['rowle', 'thorfinn'], tier: 'E' },
+          { canonical: 'Walden Macnair', aliases: ['macnair', 'walden'], tier: 'E' },
+          { canonical: 'Augustus Rookwood', aliases: ['rookwood', 'augustus'], tier: 'O' },
+          { canonical: 'Rodolphus Lestrange', aliases: ['rodolphus'], tier: 'O' },
+          { canonical: 'Rabastan Lestrange', aliases: ['rabastan'], tier: 'O' },
+          { canonical: 'Mulciber', aliases: [], tier: 'O' }
+        ]
+      },
+      {
+        id: 'quidditch-01',
+        date: '',
+        prompt: 'Name a Quidditch position, ball, or broomstick model.',
+        answers: [
+          { canonical: 'Seeker', aliases: [], tier: 'D' },
+          { canonical: 'Golden Snitch', aliases: ['snitch'], tier: 'D' },
+          { canonical: 'Bludger', aliases: ['bludgers'], tier: 'D' },
+          { canonical: 'Quaffle', aliases: [], tier: 'D' },
+          { canonical: 'Keeper', aliases: [], tier: 'P' },
+          { canonical: 'Beater', aliases: ['beaters'], tier: 'P' },
+          { canonical: 'Chaser', aliases: ['chasers'], tier: 'P' },
+          { canonical: 'Nimbus 2000', aliases: ['nimbus'], tier: 'P' },
+          { canonical: 'Firebolt', aliases: [], tier: 'P' },
+          { canonical: 'Nimbus 2001', aliases: [], tier: 'A' },
+          { canonical: 'Cleansweep Seven', aliases: ['cleansweep 7', 'cleansweep'], tier: 'A' },
+          { canonical: 'Comet 260', aliases: ['comet'], tier: 'A' },
+          { canonical: 'Shooting Star', aliases: [], tier: 'E' },
+          { canonical: 'Cleansweep Eleven', aliases: ['cleansweep 11'], tier: 'E' },
+          { canonical: 'Comet 290', aliases: [], tier: 'E' },
+          { canonical: 'Silver Arrow', aliases: [], tier: 'O' },
+          { canonical: 'Oakshaft 79', aliases: ['oakshaft'], tier: 'O' },
+          { canonical: 'Moontrimmer', aliases: [], tier: 'O' },
+          { canonical: 'Tinderblast', aliases: [], tier: 'O' }
+        ]
+      },
+      {
+        id: 'plants-01',
+        date: '',
+        prompt: 'Name a magical plant or Herbology specimen.',
+        answers: [
+          { canonical: 'Mandrake', aliases: ['mandragora'], tier: 'D' },
+          { canonical: 'Whomping Willow', aliases: [], tier: 'D' },
+          { canonical: "Devil's Snare", aliases: ['devils snare'], tier: 'D' },
+          { canonical: 'Gillyweed', aliases: [], tier: 'P' },
+          { canonical: 'Venomous Tentacula', aliases: ['tentacula'], tier: 'P' },
+          { canonical: 'Mimbulus Mimbletonia', aliases: ['mimbulus'], tier: 'P' },
+          { canonical: 'Bubotuber', aliases: ['bubotubers'], tier: 'A' },
+          { canonical: 'Snargaluff', aliases: [], tier: 'A' },
+          { canonical: 'Dittany', aliases: ['burning bush'], tier: 'A' },
+          { canonical: 'Fanged Geranium', aliases: [], tier: 'A' },
+          { canonical: 'Dirigible Plum', aliases: ['dirigible plums'], tier: 'E' },
+          { canonical: 'Chinese Chomping Cabbage', aliases: ['chomping cabbage'], tier: 'E' },
+          { canonical: 'Flutterby Bush', aliases: ['flutterby'], tier: 'E' },
+          { canonical: 'Puffapod', aliases: ['puffapods'], tier: 'E' },
+          { canonical: 'Moly', aliases: [], tier: 'O' },
+          { canonical: 'Asphodel', aliases: [], tier: 'O' },
+          { canonical: 'Gurdyroot', aliases: [], tier: 'O' },
+          { canonical: 'Honking Daffodil', aliases: [], tier: 'O' }
+        ]
+      },
+      {
+        id: 'artifacts-01',
+        date: '',
+        prompt: 'Name an enchanted artifact or magical object.',
+        answers: [
+          { canonical: 'Elder Wand', aliases: ['deathstick', 'wand of destiny'], tier: 'D' },
+          { canonical: 'Invisibility Cloak', aliases: ['cloak of invisibility'], tier: 'D' },
+          { canonical: 'Time-Turner', aliases: ['time turner'], tier: 'D' },
+          { canonical: 'Sorting Hat', aliases: [], tier: 'D' },
+          { canonical: "Marauder's Map", aliases: ['marauders map'], tier: 'P' },
+          { canonical: 'Pensieve', aliases: [], tier: 'P' },
+          { canonical: 'Mirror of Erised', aliases: ['erised'], tier: 'P' },
+          { canonical: 'Goblet of Fire', aliases: [], tier: 'P' },
+          { canonical: 'Resurrection Stone', aliases: [], tier: 'P' },
+          { canonical: 'Deluminator', aliases: ['put outer', 'put-outer'], tier: 'A' },
+          { canonical: 'Remembrall', aliases: [], tier: 'A' },
+          { canonical: 'Portkey', aliases: [], tier: 'A' },
+          { canonical: 'Howler', aliases: [], tier: 'A' },
+          { canonical: 'Sneakoscope', aliases: [], tier: 'E' },
+          { canonical: 'Extendable Ears', aliases: [], tier: 'E' },
+          { canonical: 'Two-Way Mirror', aliases: ['two way mirror'], tier: 'E' },
+          { canonical: 'Omnioculars', aliases: [], tier: 'E' },
+          { canonical: 'Secrecy Sensor', aliases: [], tier: 'O' },
+          { canonical: 'Foe-Glass', aliases: ['foe glass'], tier: 'O' },
+          { canonical: 'Hand of Glory', aliases: [], tier: 'O' },
+          { canonical: 'Probity Probe', aliases: [], tier: 'O' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+     * 3. SAFE STORAGE & UTC DATE HELPERS
+     * ========================================================================= */
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function safeRemoveStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    function getUTCDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setUTCDate(d.getUTCDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatCountdownToMidnightUTC() {
+      const now = new Date();
+      const next = new Date(Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() + 1,
+        0, 0, 0
+      ));
+      const diff = Math.max(0, Math.floor((next - now) / 1000));
+      const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const s = String(diff % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================================
+     * 4. DETERMINISTIC DATE-SEEDED PRNG (FNV-1a 32-bit + Mulberry32)
+     * ========================================================================= */
+    function hashStringFNV1a(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function seededShuffle(items, seedStr) {
+      const arr = items.slice();
+      const rand = mulberry32(hashStringFNV1a(seedStr));
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    /**
+     * selectQuestionsForDate(dateKey, bank)
+     * 1. Exact dateKey scheduled questions first (preserving order, up to 7)
+     * 2. Remaining unscheduled pool (date === '') shuffled with seed dateKey + '-pool'
+     * 3. Any remaining questions from other dates shuffled with seed dateKey + '-all'
+     */
+    function selectQuestionsForDate(dateKey, bank) {
+      const target = CONFIG.QUESTIONS_PER_ROUND;
+      const seenIds = new Set();
+      const selected = [];
+
+      // 1. Scheduled exact date matches
+      const scheduledExact = bank.filter(q => (q.date || '').trim() === dateKey);
+      for (const q of scheduledExact) {
+        if (selected.length >= target) break;
+        if (!seenIds.has(q.id)) {
+          seenIds.add(q.id);
+          selected.push(q);
+        }
+      }
+      const scheduledCount = selected.length;
+
+      // 2. Unscheduled pool fill
+      if (selected.length < target) {
+        const pool = bank.filter(q => !(q.date || '').trim() && !seenIds.has(q.id));
+        const shuffledPool = seededShuffle(pool, `${dateKey}-pool`);
+        for (const q of shuffledPool) {
+          if (selected.length >= target) break;
+          seenIds.add(q.id);
+          selected.push(q);
+        }
+      }
+
+      // 3. Fallback to other-dated questions if still short
+      if (selected.length < target) {
+        const others = bank.filter(q => !seenIds.has(q.id));
+        const shuffledOthers = seededShuffle(others, `${dateKey}-all`);
+        for (const q of shuffledOthers) {
+          if (selected.length >= target) break;
+          seenIds.add(q.id);
+          selected.push(q);
+        }
+      }
+
+      let selectionMode = 'seeded';
+      if (scheduledCount >= target || (scheduledCount > 0 && scheduledCount === selected.length)) {
+        selectionMode = 'scheduled';
+      } else if (scheduledCount > 0) {
+        selectionMode = 'mixed';
+      }
+
+      return { questions: selected, selectionMode };
+    }
+
+    /* =========================================================================
+     * 5. NORMALIZATION & LEVENSHTEIN FUZZY MATCHER
+     * ========================================================================= */
+    function normalizeText(str) {
+      let s = String(str || '').toLowerCase();
+      if (typeof s.normalize === 'function') {
+        s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+      return s
+        .replace(/['’`]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/^(the|a|an)\s+/, '');
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function maxAllowedEdits(len) {
+      if (len >= 12) return 3;
+      if (len >= 7) return 2;
+      if (len >= 4) return 1;
+      return 0;
+    }
+
+    const TIER_COMMON_RANK = { D: 0, P: 1, A: 2, E: 3, O: 4, T: 5 };
+
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function isPartialTokenMatch(normInput, normCand) {
+      if (!normInput || !normCand || normInput.length < 3) return false;
+      if (normInput === normCand) return false;
+      const wordBoundaryRe = new RegExp(`(?:^|\s)${escapeRegExp(normInput)}(?:\s|$)`);
+      return wordBoundaryRe.test(normCand);
+    }
+
+    function pickMostCommonAnswer(matches, matchedBy) {
+      if (!matches || matches.length === 0) return null;
+      const sorted = matches.slice().sort((a, b) => {
+        const rankA = TIER_COMMON_RANK[a.tier] ?? 99;
+        const rankB = TIER_COMMON_RANK[b.tier] ?? 99;
+        if (rankA !== rankB) return rankA - rankB;
+        const lenA = normalizeText(a.canonical).length;
+        const lenB = normalizeText(b.canonical).length;
+        return lenA - lenB;
+      });
+      return { ...sorted[0], matchedBy };
+    }
+
+    function matchAnswer(userInput, question) {
+      const normInput = normalizeText(userInput);
+      if (!normInput || !question || !Array.isArray(question.answers)) return null;
+
+      // 1. Exact normalized match first
+      for (const ans of question.answers) {
+        const candidates = [ans.canonical, ...(ans.aliases || [])];
+        for (const cand of candidates) {
+          const normCand = normalizeText(cand);
+          if (normCand && normInput === normCand) {
+            return { ...ans, matchedBy: 'exact', matchedTerm: cand, dist: 0 };
+          }
+        }
+      }
+
+      // 2. Partial match (single match -> that answer; multiple matches -> most common tier)
+      if (normInput.length >= 3) {
+        const partialMatches = [];
+        for (const ans of question.answers) {
+          const candidates = [ans.canonical, ...(ans.aliases || [])];
+          let matchedCand = null;
+          for (const cand of candidates) {
+            const normCand = normalizeText(cand);
+            if (isPartialTokenMatch(normInput, normCand)) {
+              matchedCand = cand;
+              break;
+            }
+          }
+          if (matchedCand) {
+            partialMatches.push({ ...ans, matchedTerm: matchedCand, dist: 0 });
+          }
+        }
+        if (partialMatches.length === 1) {
+          return { ...partialMatches[0], matchedBy: 'partial' };
+        }
+        if (partialMatches.length > 1) {
+          return pickMostCommonAnswer(partialMatches, 'partial');
+        }
+      }
+
+      // 3. Disallow fuzzy matching on very short strings
+      if (normInput.length < 2) return null;
+
+      let best = null;
+      for (const ans of question.answers) {
+        const candidates = [ans.canonical, ...(ans.aliases || [])];
+        for (const cand of candidates) {
+          const normCand = normalizeText(cand);
+          if (!normCand || normCand.length < 4) continue;
+          const threshold = maxAllowedEdits(normCand.length);
+          if (threshold === 0) continue;
+
+          const dist = levenshtein(normInput, normCand);
+          if (dist <= threshold) {
+            const lenDiff = Math.abs(normInput.length - normCand.length);
+            if (
+              !best ||
+              dist < best.dist ||
+              (dist === best.dist && lenDiff < best.lenDiff)
+            ) {
+              best = { ...ans, matchedBy: 'fuzzy', matchedTerm: cand, dist, lenDiff };
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    /* =========================================================================
+     * 6. RFC 4180 CSV PARSER & GOOGLE SHEETS LOADER
+     * ========================================================================= */
+    function normalizeTier(raw) {
+      const t = String(raw || '').trim().toLowerCase();
+      if (t === 'd' || t === 'dreadful' || t === 'common') return 'D';
+      if (t === 'p' || t === 'poor' || t === 'uncommon') return 'P';
+      if (t === 'a' || t === 'acceptable' || t === 'rare') return 'A';
+      if (t === 'e' || t === 'exceeds expectations' || t === 'exceeds' || t === 'epic') return 'E';
+      if (t === 'o' || t === 'outstanding' || t === 'legendary') return 'O';
+      return null;
+    }
+
+    function parseCSV_RFC4180(rawText) {
+      let text = String(rawText || '');
+      // Strip UTF-8 BOM
+      if (text.charCodeAt(0) === 0xFEFF) {
+        text = text.slice(1);
+      }
+
+      const trimmedStart = text.trimStart().toLowerCase();
+      if (trimmedStart.startsWith('<!doctype') || trimmedStart.startsWith('<html')) {
+        throw new Error('Response looks like an HTML page (check that the Sheet is published to the web as CSV).');
+      }
+
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++; // skip escaped quote
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      // Push trailing field/row
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      return rows.filter(r => r.some(cell => String(cell).trim().length > 0));
+    }
+
+    function buildQuestionBankFromCSV(csvText) {
+      const rows = parseCSV_RFC4180(csvText);
+      if (rows.length < 2) {
+        throw new Error('CSV has no data rows.');
+      }
+
+      const headers = rows[0].map(h => String(h).trim().toLowerCase());
+      const colIdx = name => headers.indexOf(name);
+
+      const iDate = colIdx('date');
+      const iId = colIdx('question_id');
+      const iPrompt = colIdx('prompt');
+      const iCanonical = colIdx('canonical');
+      const iAliases = colIdx('aliases');
+      const iTier = colIdx('tier');
+
+      if (iId === -1 || iPrompt === -1 || iCanonical === -1 || iTier === -1) {
+        throw new Error('CSV headers must include: question_id, prompt, canonical, tier (plus optional date, aliases).');
+      }
+
+      const map = new Map();
+      const seenAliasesByQ = new Map();
+
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        const qId = String(cols[iId] || '').trim();
+        const prompt = String(cols[iPrompt] || '').trim();
+        const rawCanonical = String(cols[iCanonical] || '').trim();
+        const rawTier = String(cols[iTier] || '').trim();
+        const dateVal = iDate >= 0 ? String(cols[iDate] || '').trim() : '';
+        const rawAliases = iAliases >= 0 ? String(cols[iAliases] || '').trim() : '';
+
+        if (!qId || !prompt || !rawCanonical || !rawTier) continue;
+
+        if (!map.has(qId)) {
+          map.set(qId, { id: qId, date: dateVal, prompt, answers: [] });
+          seenAliasesByQ.set(qId, new Set());
+        } else if (dateVal && !map.get(qId).date) {
+          map.get(qId).date = dateVal;
+        }
+
+        const qObj = map.get(qId);
+        const seen = seenAliasesByQ.get(qId);
+
+        const canonicalParts = rawCanonical.split(',').map(s => s.trim()).filter(Boolean);
+        const tierParts = rawTier.split(',').map(s => s.trim()).filter(Boolean);
+
+        // Multi-answer row format (comma-separated canonical + tier)
+        if (canonicalParts.length > 1 && canonicalParts.length === tierParts.length) {
+          for (let k = 0; k < canonicalParts.length; k++) {
+            const canon = canonicalParts[k];
+            const t = normalizeTier(tierParts[k]);
+            if (!canon || !t) continue;
+            const normCanon = normalizeText(canon);
+            if (!normCanon || seen.has(normCanon)) continue;
+            seen.add(normCanon);
+            qObj.answers.push({ canonical: canon, aliases: [], tier: t });
+          }
+          continue;
+        }
+
+        // Standard one-answer-per-row CSV format
+        const tier = normalizeTier(rawTier);
+        if (!tier) continue;
+        const canonical = rawCanonical;
+
+        const normCanon = normalizeText(canonical);
+        if (!normCanon || seen.has(normCanon)) continue;
+        seen.add(normCanon);
+
+        const aliasList = [];
+        if (rawAliases) {
+          for (const part of rawAliases.split(',')) {
+            const clean = part.trim();
+            const normAlias = normalizeText(clean);
+            if (clean && normAlias && !seen.has(normAlias)) {
+              seen.add(normAlias);
+              aliasList.push(clean);
+            }
+          }
+        }
+
+        qObj.answers.push({ canonical, aliases: aliasList, tier });
+      }
+
+      const validQuestions = Array.from(map.values()).filter(q => q.answers.length > 0);
+      if (validQuestions.length === 0) {
+        throw new Error('No valid questions with accepted answers were found in the CSV.');
+      }
+      return validQuestions;
+    }
+
+    function appendCacheBuster(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      return `${url}${sep}_cb=${Date.now()}`;
+    }
+
+    async function fetchCSVWithTimeout(url) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), CONFIG.FETCH_TIMEOUT_MS);
+      try {
+        const res = await fetch(appendCacheBuster(url), {
+          method: 'GET',
+          signal: controller.signal,
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} (${res.statusText || 'Fetch error'})`);
+        }
+        return await res.text();
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    function getEffectiveSheetUrl() {
+      return (CONFIG.SHEET_CSV_URL || '').trim();
+    }
+
+    function generateStarterCSV() {
+      const lines = ['date,question_id,prompt,canonical,aliases,tier'];
+      const esc = v => {
+        const s = String(v ?? '');
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const todayKey = getUTCDateKey(0);
+      BUILTIN_BANK.forEach((q, idx) => {
+        const rowDate = idx < 2 ? todayKey : '';
+        q.answers.forEach(a => {
+          lines.push([
+            esc(rowDate),
+            esc(q.id),
+            esc(q.prompt),
+            esc(a.canonical),
+            esc((a.aliases || []).join(',')),
+            esc(a.tier)
+          ].join(','));
+        });
+      });
+      return lines.join('\r\n');
+    }
+
+    /* =========================================================================
+     * 7. OVERALL GRADE RANKING & STATE
+     * ========================================================================= */
+    function getOverallGrade(score) {
+      if (score >= 1000) return { code: 'O', name: 'Outstanding' };
+      if (score >= 650) return { code: 'E', name: 'Exceeds Expectations' };
+      if (score >= 400) return { code: 'A', name: 'Acceptable' };
+      if (score >= 200) return { code: 'P', name: 'Poor' };
+      if (score >= 70) return { code: 'D', name: 'Dreadful' };
+      return { code: 'T', name: 'Troll' };
+    }
+
+    function loadAppState() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEYS.STATE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              history: parsed.history || {},
+              streak: Number(parsed.streak) || 0,
+              unlockedArchiveDates: Array.isArray(parsed.unlockedArchiveDates) ? parsed.unlockedArchiveDates : []
+            };
+          }
+        }
+      } catch (e) {
+        // fallback cleanly
+      }
+      return { history: {}, streak: 0, unlockedArchiveDates: [] };
+    }
+
+    function saveAppState() {
+      safeSetStorage(STORAGE_KEYS.STATE, JSON.stringify(appState));
+    }
+
+    function recomputeStreak() {
+      let streak = 0;
+      for (let i = 0; i < 365; i++) {
+        const key = getUTCDateKey(-i);
+        if (appState.history[key]) {
+          streak++;
+        } else if (i > 0) {
+          break;
+        }
+      }
+      appState.streak = streak;
+    }
+
+    /* =========================================================================
+     * 8. APPLICATION CONTROLLER (INITIALIZED INSIDE DOMContentLoaded)
+     * ========================================================================= */
+    let appState = loadAppState();
+    let questionBank = BUILTIN_BANK.slice();
+    let dataSourceInfo = {
+      label: 'Built-in Bank',
+      dotClass: 'builtin',
+      lastFetchTime: null,
+      lastError: '',
+      selectionMode: 'seeded'
+    };
+
+    let activeDateKey = getUTCDateKey(0);
+    let activeQuestions = [];
+    let activeSelectionMode = 'seeded';
+    let isPracticeMode = false;
+    let currentIndex = 0;
+    let roundAnswers = [];
+    let roundScore = 0;
+    let currentAttempts = 0;
+    let questionRevealed = false;
+
+    let timeLeft = CONFIG.SECONDS_PER_QUESTION;
+    let timerIntervalId = null;
+    let adIntervalId = null;
+    let pendingUnlockDate = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Cache all DOM elements
+      const elHomeView = document.getElementById('home-view');
+      const elGameView = document.getElementById('game-view');
+      const elResultsView = document.getElementById('results-view');
+
+      const elHomeBrandBtn = document.getElementById('home-brand-btn');
+      const elDataSourceBtn = document.getElementById('data-source-btn');
+      const elDataSourceDot = document.getElementById('data-source-dot');
+      const elDataSourceLabel = document.getElementById('data-source-label');
+      const elHeaderArchiveBtn = document.getElementById('header-archive-btn');
+
+      const elHomeDateLabel = document.getElementById('home-date-label');
+      const elHomeStreakLabel = document.getElementById('home-streak-label');
+      const elHomeSelectionMode = document.getElementById('home-selection-mode');
+      const elPlayTodayBtn = document.getElementById('play-today-btn');
+      const elPracticeTodayBtn = document.getElementById('practice-today-btn');
+      const elHomeArchiveBtn = document.getElementById('home-archive-btn');
+      const elHomeCountdown = document.getElementById('home-countdown');
+
+      const elRoundModeBanner = document.getElementById('round-mode-banner');
+      const elRoundModeBannerText = document.getElementById('round-mode-banner-text');
+      const elExitRoundBtn = document.getElementById('exit-round-btn');
+      const elQuestionProgressLabel = document.getElementById('question-progress-label');
+      const elRunningScore = document.getElementById('running-score');
+      const elProgressFill = document.getElementById('progress-fill');
+      const elTimerValue = document.getElementById('timer-value');
+      const elTimerFill = document.getElementById('timer-fill');
+      const elQuestionPrompt = document.getElementById('question-prompt');
+      const elGuessForm = document.getElementById('guess-form');
+      const elGuessInput = document.getElementById('guess-input');
+      const elSubmitGuessBtn = document.getElementById('submit-guess-btn');
+      const elInlineFeedback = document.getElementById('inline-feedback');
+      const elPreRevealActions = document.getElementById('pre-reveal-actions');
+      const elAttemptCounter = document.getElementById('attempt-counter');
+      const elSkipQuestionBtn = document.getElementById('skip-question-btn');
+
+      const elRevealCard = document.getElementById('reveal-card');
+      const elRevealKicker = document.getElementById('reveal-kicker');
+      const elRevealAnswer = document.getElementById('reveal-answer');
+      const elRevealNote = document.getElementById('reveal-note');
+      const elRevealBadge = document.getElementById('reveal-badge');
+      const elRevealPoints = document.getElementById('reveal-points');
+      const elRevealExample = document.getElementById('reveal-example');
+      const elNextQuestionBtn = document.getElementById('next-question-btn');
+
+      const elResultsKicker = document.getElementById('results-kicker');
+      const elResultsRank = document.getElementById('results-rank');
+      const elResultsScore = document.getElementById('results-score');
+      const elResultsEmojiGrid = document.getElementById('results-emoji-grid');
+      const elResultsBreakdown = document.getElementById('results-breakdown');
+      const elShareResultsBtn = document.getElementById('share-results-btn');
+      const elResultsArchiveBtn = document.getElementById('results-archive-btn');
+      const elResultsHomeBtn = document.getElementById('results-home-btn');
+      const elResultsCountdown = document.getElementById('results-countdown');
+
+      const elArchiveModal = document.getElementById('archive-modal');
+      const elCloseArchiveBtn = document.getElementById('close-archive-btn');
+      const elArchiveList = document.getElementById('archive-list');
+      const elStatPlayed = document.getElementById('stat-played');
+      const elStatStreak = document.getElementById('stat-streak');
+      const elStatBest = document.getElementById('stat-best');
+      const elStatAvg = document.getElementById('stat-avg');
+
+      const elAdModal = document.getElementById('ad-modal');
+      const elAdStatusText = document.getElementById('ad-status-text');
+      const elAdCountdown = document.getElementById('ad-countdown');
+      const elAdProgressFill = document.getElementById('ad-progress-fill');
+      const elAdCancelBtn = document.getElementById('ad-cancel-btn');
+      const elAdUnlockBtn = document.getElementById('ad-unlock-btn');
+
+      const elDsModal = document.getElementById('data-source-modal');
+      const elCloseDsBtn = document.getElementById('close-ds-btn');
+      const elDsSourceVal = document.getElementById('ds-source-val');
+      const elDsSelectionVal = document.getElementById('ds-selection-val');
+      const elDsCountVal = document.getElementById('ds-count-val');
+      const elDsDatesVal = document.getElementById('ds-dates-val');
+      const elDsFetchTimeVal = document.getElementById('ds-fetch-time-val');
+      const elDsErrorBox = document.getElementById('ds-error-box');
+      const elDsClearCacheBtn = document.getElementById('ds-clear-cache-btn');
+      const elDsDownloadCsvBtn = document.getElementById('ds-download-csv-btn');
+      const elDsCopyCsvBtn = document.getElementById('ds-copy-csv-btn');
+      const elSampleCsvSnippet = document.getElementById('sample-csv-snippet');
+
+      const elToast = document.getElementById('toast');
+
+      function showToast(message) {
+        elToast.textContent = message;
+        elToast.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => elToast.classList.add('hidden'), 2500);
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function stopQuestionTimer() {
+        if (timerIntervalId !== null) {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+        }
+      }
+
+      function updateTimerDisplay() {
+        const pct = Math.max(0, (timeLeft / CONFIG.SECONDS_PER_QUESTION) * 100);
+        elTimerValue.textContent = `${timeLeft}s`;
+        elTimerFill.style.width = `${pct}%`;
+
+        elTimerValue.classList.remove('amber', 'danger', 'timer-urgent-pulse');
+        elTimerFill.classList.remove('amber', 'danger');
+
+        if (timeLeft <= 5) {
+          elTimerValue.classList.add('danger', 'timer-urgent-pulse');
+          elTimerFill.classList.add('danger');
+        } else if (timeLeft <= 10) {
+          elTimerValue.classList.add('amber');
+          elTimerFill.classList.add('amber');
+        }
+      }
+
+      function startQuestionTimer() {
+        stopQuestionTimer();
+        timeLeft = CONFIG.SECONDS_PER_QUESTION;
+        updateTimerDisplay();
+
+        timerIntervalId = setInterval(() => {
+          timeLeft--;
+          updateTimerDisplay();
+          if (timeLeft <= 0) {
+            stopQuestionTimer();
+            finalizeQuestion('', false, true);
+          }
+        }, 1000);
+      }
+
+      function updateDataSourceUI() {
+        const todayKey = getUTCDateKey(0);
+        const selection = selectQuestionsForDate(todayKey, questionBank);
+        dataSourceInfo.selectionMode = selection.selectionMode;
+
+        const modeLabelMap = {
+          scheduled: 'Scheduled',
+          mixed: 'Mixed (Sched + Seeded)',
+          seeded: 'Seeded Fallback'
+        };
+
+        elDataSourceDot.className = `status-dot ${dataSourceInfo.dotClass}`;
+        elDataSourceLabel.textContent = dataSourceInfo.label;
+        elHomeSelectionMode.textContent = modeLabelMap[selection.selectionMode] || 'Seeded';
+
+        const scheduledDates = new Set(
+          questionBank.map(q => (q.date || '').trim()).filter(Boolean)
+        );
+
+        elDsSourceVal.textContent = dataSourceInfo.label;
+        elDsSelectionVal.textContent = modeLabelMap[selection.selectionMode] || 'Seeded Fallback';
+        elDsCountVal.textContent = String(questionBank.length);
+        elDsDatesVal.textContent = scheduledDates.size > 0
+          ? `${scheduledDates.size} (${Array.from(scheduledDates).slice(0, 3).join(', ')}${scheduledDates.size > 3 ? '…' : ''})`
+          : '0 (all in seeded pool)';
+        elDsFetchTimeVal.textContent = dataSourceInfo.lastFetchTime
+          ? new Date(dataSourceInfo.lastFetchTime).toLocaleString()
+          : 'Never (using built-in fallback)';
+
+        if (dataSourceInfo.lastError) {
+          elDsErrorBox.textContent = `Last notice: ${dataSourceInfo.lastError}`;
+          elDsErrorBox.classList.remove('hidden');
+        } else {
+          elDsErrorBox.classList.add('hidden');
+        }
+      }
+
+      async function loadQuestionData() {
+        const effectiveUrl = getEffectiveSheetUrl();
+        dataSourceInfo.lastError = '';
+
+        // 1. Try live Google Sheet URL if configured
+        if (effectiveUrl) {
+          try {
+            const csvText = await fetchCSVWithTimeout(effectiveUrl);
+            const parsed = buildQuestionBankFromCSV(csvText);
+            questionBank = parsed;
+            const now = Date.now();
+            dataSourceInfo.label = 'Live Sheet';
+            dataSourceInfo.dotClass = 'live';
+            dataSourceInfo.lastFetchTime = now;
+            safeSetStorage(STORAGE_KEYS.CSV_CACHE, JSON.stringify({ csv: csvText, timestamp: now, url: effectiveUrl }));
+            updateDataSourceUI();
+            return;
+          } catch (err) {
+            dataSourceInfo.lastError = err && err.name === 'AbortError'
+              ? `Live fetch timed out after ${CONFIG.FETCH_TIMEOUT_MS / 1000}s.`
+              : String(err && err.message ? err.message : err);
+          }
+        }
+
+        // 2. Fallback to cached CSV if available
+        try {
+          const rawCache = safeGetStorage(STORAGE_KEYS.CSV_CACHE);
+          if (rawCache) {
+            const cached = JSON.parse(rawCache);
+            if (cached && cached.csv) {
+              const parsed = buildQuestionBankFromCSV(cached.csv);
+              questionBank = parsed;
+              dataSourceInfo.label = 'Cached Sheet';
+              dataSourceInfo.dotClass = 'cached';
+              dataSourceInfo.lastFetchTime = cached.timestamp || null;
+              updateDataSourceUI();
+              return;
+            }
+          }
+        } catch (err) {
+          // ignore bad cache
+        }
+
+        // 3. Final fallback to built-in 12-question bank
+        questionBank = BUILTIN_BANK.slice();
+        dataSourceInfo.label = 'Built-in Bank';
+        dataSourceInfo.dotClass = 'builtin';
+        updateDataSourceUI();
+      }
+
+      function showView(viewName) {
+        stopQuestionTimer();
+        elHomeView.classList.add('hidden');
+        elGameView.classList.add('hidden');
+        elResultsView.classList.add('hidden');
+
+        if (viewName === 'home') {
+          refreshHomeScreen();
+          elHomeView.classList.remove('hidden');
+        } else if (viewName === 'game') {
+          elGameView.classList.remove('hidden');
+        } else if (viewName === 'results') {
+          elResultsView.classList.remove('hidden');
+        }
+      }
+
+      function refreshHomeScreen() {
+        const todayKey = getUTCDateKey(0);
+        elHomeDateLabel.textContent = todayKey;
+        elHomeStreakLabel.textContent = String(appState.streak || 0);
+        updateDataSourceUI();
+
+        const completedToday = Boolean(appState.history[todayKey]);
+        if (completedToday) {
+          elPlayTodayBtn.textContent = "View Today's Results";
+          elPracticeTodayBtn.classList.remove('hidden');
+        } else {
+          elPlayTodayBtn.textContent = "Play Today's 7 Questions";
+          elPracticeTodayBtn.classList.add('hidden');
+        }
+      }
+
+      function startRound(dateKey, practice = false) {
+        activeDateKey = dateKey;
+        isPracticeMode = practice;
+        const { questions, selectionMode } = selectQuestionsForDate(dateKey, questionBank);
+        activeQuestions = questions;
+        activeSelectionMode = selectionMode;
+        currentIndex = 0;
+        roundAnswers = [];
+        roundScore = 0;
+
+        const todayKey = getUTCDateKey(0);
+        if (practice) {
+          elRoundModeBannerText.textContent = `Practice Mode (${dateKey}) — score will not overwrite your official record.`;
+          elRoundModeBanner.classList.remove('hidden');
+        } else if (dateKey !== todayKey) {
+          elRoundModeBannerText.textContent = `Archive Exam — ${dateKey} UTC`;
+          elRoundModeBanner.classList.remove('hidden');
+        } else {
+          elRoundModeBanner.classList.add('hidden');
+        }
+
+        showView('game');
+        renderCurrentQuestion();
+      }
+
+      function renderCurrentQuestion() {
+        const q = activeQuestions[currentIndex];
+        const total = activeQuestions.length;
+        if (!q) {
+          elQuestionPrompt.textContent = 'No questions available.';
+          return;
+        }
+
+        questionRevealed = false;
+        currentAttempts = 0;
+
+        elQuestionProgressLabel.textContent = `Question ${currentIndex + 1} of ${total}`;
+        elRunningScore.textContent = roundScore.toLocaleString();
+        elProgressFill.style.width = `${((currentIndex + 1) / total) * 100}%`;
+        elQuestionPrompt.textContent = q.prompt;
+
+        elGuessInput.value = '';
+        elGuessInput.disabled = false;
+        elGuessInput.classList.remove('input-error', 'animate-shake');
+        elSubmitGuessBtn.disabled = false;
+        elInlineFeedback.textContent = '';
+        elAttemptCounter.textContent = 'Keep guessing if it is not recognized.';
+        elPreRevealActions.classList.remove('hidden');
+        elRevealCard.classList.add('hidden');
+        elRevealExample.classList.add('hidden');
+
+        elNextQuestionBtn.textContent =
+          currentIndex === total - 1 ? 'View Results →' : 'Next Question →';
+
+        startQuestionTimer();
+        setTimeout(() => {
+          if (!elGuessInput.disabled) elGuessInput.focus();
+        }, 40);
+      }
+
+      function pickSampleOutstanding(question) {
+        const oList = (question.answers || []).filter(a => a.tier === 'O');
+        if (oList.length === 0) return null;
+        return oList[Math.floor(Math.random() * oList.length)].canonical;
+      }
+
+      function handleGuessSubmit() {
+        if (questionRevealed) {
+          advanceToNext();
+          return;
+        }
+        const raw = elGuessInput.value.trim();
+        if (!raw) return;
+
+        const q = activeQuestions[currentIndex];
+        const matched = matchAnswer(raw, q);
+
+        if (!matched) {
+          currentAttempts++;
+          elInlineFeedback.textContent = 'Not recognized in the archive — try again!';
+          elAttemptCounter.textContent = `Attempts: ${currentAttempts}`;
+          elGuessInput.classList.remove('animate-shake');
+          void elGuessInput.offsetWidth; // restart CSS shake animation
+          elGuessInput.classList.add('animate-shake', 'input-error');
+          elGuessInput.select();
+          return;
+        }
+
+        finalizeQuestion(raw, false, false, matched);
+      }
+
+      function finalizeQuestion(rawGuess, skipped, timedOut, matchedObj = null) {
+        if (questionRevealed) return;
+        questionRevealed = true;
+        stopQuestionTimer();
+
+        const q = activeQuestions[currentIndex];
+        const tier = matchedObj ? TIERS[matchedObj.tier] : TIERS.T;
+        const sampleO = tier.code !== 'O' ? pickSampleOutstanding(q) : null;
+
+        const record = {
+          prompt: q.prompt,
+          guess: timedOut ? 'No answer (timed out)' : skipped ? 'Skipped' : rawGuess,
+          canonical: matchedObj ? matchedObj.canonical : 'Not matched',
+          tier: tier.code,
+          points: tier.points,
+          sampleO
+        };
+
+        roundAnswers.push(record);
+        roundScore += tier.points;
+        elRunningScore.textContent = roundScore.toLocaleString();
+
+        elGuessInput.disabled = true;
+        elSubmitGuessBtn.disabled = true;
+        elGuessInput.classList.remove('input-error', 'animate-shake');
+        elInlineFeedback.textContent = '';
+        elPreRevealActions.classList.add('hidden');
+
+        if (matchedObj) {
+          const isExactSame = normalizeText(rawGuess) === normalizeText(matchedObj.canonical);
+          elRevealKicker.textContent = matchedObj.matchedBy === 'fuzzy' ? 'Accepted (Close Spelling)' : matchedObj.matchedBy === 'partial' ? 'Accepted (Partial Match)' : 'Accepted Match';
+          elRevealAnswer.textContent = matchedObj.canonical;
+          elRevealNote.textContent = isExactSame
+            ? `Rarity Tier: ${tier.name}`
+            : `You typed: "${rawGuess}"`;
+        } else if (timedOut) {
+          elRevealKicker.textContent = "Time's Up!";
+          elRevealAnswer.textContent = 'Troll Grade Awarded';
+          elRevealNote.textContent = 'The 30-second timer expired before a valid answer was entered.';
+        } else {
+          elRevealKicker.textContent = 'Question Skipped';
+          elRevealAnswer.textContent = 'Troll Grade Awarded';
+          elRevealNote.textContent = 'You chose to skip this question.';
+        }
+
+        elRevealBadge.className = `badge ${tier.cls}`;
+        elRevealBadge.textContent = `${tier.code} — ${tier.name}`;
+        elRevealPoints.textContent = `+${tier.points}`;
+
+        if (sampleO) {
+          elRevealExample.innerHTML = `<strong>Outstanding (O) example:</strong> ${escapeHtml(sampleO)}`;
+          elRevealExample.classList.remove('hidden');
+        } else {
+          elRevealExample.classList.add('hidden');
+        }
+
+        elRevealCard.classList.remove('hidden');
+        elNextQuestionBtn.focus();
+      }
+
+      function advanceToNext() {
+        if (currentIndex < activeQuestions.length - 1) {
+          currentIndex++;
+          renderCurrentQuestion();
+        } else {
+          finishRound();
+        }
+      }
+
+      function finishRound() {
+        const grade = getOverallGrade(roundScore);
+        if (!isPracticeMode) {
+          appState.history[activeDateKey] = {
+            date: activeDateKey,
+            score: roundScore,
+            grade: `${grade.code} — ${grade.name}`,
+            answers: roundAnswers,
+            timestamp: Date.now(),
+            selectionMode: activeSelectionMode
+          };
+          recomputeStreak();
+          saveAppState();
+        }
+        renderResults(activeDateKey, roundScore, roundAnswers, isPracticeMode);
+      }
+
+      function renderResults(dateKey, score, answers, practice) {
+        const grade = getOverallGrade(score);
+        const grid = answers.map(a => (TIERS[a.tier] || TIERS.T).emoji).join('');
+
+        elResultsKicker.textContent = practice
+          ? `Practice Round Complete (${dateKey})`
+          : `Exam Complete — ${dateKey} UTC`;
+        elResultsRank.textContent = `${grade.code} — ${grade.name}`;
+        elResultsScore.textContent = score.toLocaleString();
+        elResultsEmojiGrid.textContent = grid;
+
+        elResultsBreakdown.innerHTML = '';
+        answers.forEach((item, idx) => {
+          const tier = TIERS[item.tier] || TIERS.T;
+          const row = document.createElement('div');
+          row.className = 'breakdown-item';
+          row.innerHTML = `
+            <div class="breakdown-head">
+              <div style="flex:1; min-width:200px;">
+                <p class="breakdown-prompt">Q${idx + 1}: ${escapeHtml(item.prompt)}</p>
+                <p class="breakdown-guess">
+                  Your guess: <strong>${escapeHtml(item.guess)}</strong>
+                  ${item.tier !== 'T' ? `<span style="color:var(--muted); font-size:0.9rem;"> → ${escapeHtml(item.canonical)}</span>` : ''}
+                </p>
+                ${item.sampleO ? `<p class="breakdown-sample">Sample Outstanding (O): ${escapeHtml(item.sampleO)}</p>` : ''}
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="badge ${tier.cls}">${tier.code} • ${tier.name}</span>
+                <span class="breakdown-pts">+${item.points}</span>
+              </div>
+            </div>
+          `;
+          elResultsBreakdown.appendChild(row);
+        });
+
+        showView('results');
+      }
+
+      function openArchiveModal() {
+        const entries = Object.values(appState.history);
+        const played = entries.length;
+        const best = played ? Math.max(...entries.map(e => e.score)) : 0;
+        const avg = played ? Math.round(entries.reduce((sum, e) => sum + e.score, 0) / played) : 0;
+
+        elStatPlayed.textContent = String(played);
+        elStatStreak.textContent = String(appState.streak || 0);
+        elStatBest.textContent = best.toLocaleString();
+        elStatAvg.textContent = avg.toLocaleString();
+
+        elArchiveList.innerHTML = '';
+        const todayKey = getUTCDateKey(0);
+
+        for (let i = 1; i <= CONFIG.ARCHIVE_DAYS; i++) {
+          const dKey = getUTCDateKey(-i);
+          const saved = appState.history[dKey];
+          const unlocked = Boolean(saved) || appState.unlockedArchiveDates.includes(dKey);
+
+          const row = document.createElement('div');
+          row.className = 'archive-row';
+
+          const statusHtml = saved
+            ? `<div class="archive-sub" style="color:#6ee7b7;">Completed — ${saved.score} pts (${escapeHtml(saved.grade)})</div>`
+            : unlocked
+            ? `<div class="archive-sub" style="color:#93c5fd;">Unlocked &amp; ready to play</div>`
+            : `<div class="archive-sub">Locked — watch a short ad to replay</div>`;
+
+          const btnHtml = saved
+            ? `<button type="button" class="btn btn-secondary btn-sm" data-archive-action="view" data-date="${dKey}">View Results</button>`
+            : unlocked
+            ? `<button type="button" class="btn btn-gold btn-sm" data-archive-action="play" data-date="${dKey}">Play</button>`
+            : `<button type="button" class="btn btn-secondary btn-sm" data-archive-action="unlock" data-date="${dKey}">Unlock &amp; Replay</button>`;
+
+          row.innerHTML = `
+            <div>
+              <div class="archive-date">${dKey} UTC</div>
+              ${statusHtml}
+            </div>
+            <div>${btnHtml}</div>
+          `;
+          elArchiveList.appendChild(row);
+        }
+
+        // Also offer today quickly if already played
+        if (appState.history[todayKey]) {
+          const todayRow = document.createElement('div');
+          todayRow.className = 'archive-row';
+          todayRow.innerHTML = `
+            <div>
+              <div class="archive-date">${todayKey} UTC (Today)</div>
+              <div class="archive-sub" style="color:#fde68a;">Completed — ${appState.history[todayKey].score} pts</div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-secondary btn-sm" data-archive-action="view" data-date="${todayKey}">View Results</button>
+            </div>
+          `;
+          elArchiveList.prepend(todayRow);
+        }
+
+        elArchiveModal.classList.remove('hidden');
+      }
+
+      function startMockAdUnlock(dateKey) {
+        pendingUnlockDate = dateKey;
+        elArchiveModal.classList.add('hidden');
+        elAdModal.classList.remove('hidden');
+
+        let left = 5;
+        elAdCountdown.textContent = String(left);
+        elAdStatusText.innerHTML = `Simulated rewarded video ad — unlocking archive in <strong id="ad-countdown" style="color:var(--gold);">${left}</strong>s…`;
+        elAdProgressFill.style.width = '0%';
+        elAdUnlockBtn.disabled = true;
+        elAdUnlockBtn.textContent = 'Unlocking…';
+
+        if (adIntervalId !== null) clearInterval(adIntervalId);
+        adIntervalId = setInterval(() => {
+          left--;
+          const cd = document.getElementById('ad-countdown');
+          if (cd) cd.textContent = String(Math.max(0, left));
+          elAdProgressFill.style.width = `${((5 - left) / 5) * 100}%`;
+
+          if (left <= 0) {
+            clearInterval(adIntervalId);
+            adIntervalId = null;
+            elAdStatusText.textContent = 'Reward Unlocked! You can now play this archived exam.';
+            elAdUnlockBtn.disabled = false;
+            elAdUnlockBtn.textContent = 'Play Archive';
+          }
+        }, 1000);
+      }
+
+      function closeAdModal() {
+        if (adIntervalId !== null) {
+          clearInterval(adIntervalId);
+          adIntervalId = null;
+        }
+        elAdModal.classList.add('hidden');
+        pendingUnlockDate = null;
+      }
+
+      function updateAllCountdowns() {
+        const str = formatCountdownToMidnightUTC();
+        elHomeCountdown.textContent = str;
+        elResultsCountdown.textContent = str;
+      }
+
+      /* =====================================================================
+       * 9. EVENT LISTENERS
+       * ===================================================================== */
+      elHomeBrandBtn.addEventListener('click', () => showView('home'));
+      elExitRoundBtn.addEventListener('click', () => showView('home'));
+      elResultsHomeBtn.addEventListener('click', () => showView('home'));
+
+      elPlayTodayBtn.addEventListener('click', () => {
+        const todayKey = getUTCDateKey(0);
+        const saved = appState.history[todayKey];
+        if (saved) {
+          renderResults(todayKey, saved.score, saved.answers, false);
+        } else {
+          startRound(todayKey, false);
+        }
+      });
+
+      elPracticeTodayBtn.addEventListener('click', () => {
+        startRound(getUTCDateKey(0), true);
+      });
+
+      elGuessForm.addEventListener('submit', e => {
+        e.preventDefault();
+        handleGuessSubmit();
+      });
+
+      elSkipQuestionBtn.addEventListener('click', () => finalizeQuestion('', true, false));
+      elNextQuestionBtn.addEventListener('click', advanceToNext);
+
+      elShareResultsBtn.addEventListener('click', () => {
+        const grade = getOverallGrade(roundScore);
+        const saved = appState.history[activeDateKey];
+        const answersToShare = (!isPracticeMode && saved) ? saved.answers : roundAnswers;
+        const scoreToShare = (!isPracticeMode && saved) ? saved.score : roundScore;
+        const grid = answersToShare.map(a => (TIERS[a.tier] || TIERS.T).emoji).join('');
+        const text = `Revelio (${activeDateKey})\nScore: ${scoreToShare}/1400 — ${grade.code} (${grade.name})\n${grid}`;
+        if (copyToClipboard(text)) {
+          showToast('Results copied to clipboard!');
+        } else {
+          showToast('Could not copy automatically.');
+        }
+      });
+
+      // Archive modal
+      elHeaderArchiveBtn.addEventListener('click', openArchiveModal);
+      elHomeArchiveBtn.addEventListener('click', openArchiveModal);
+      elResultsArchiveBtn.addEventListener('click', openArchiveModal);
+      elCloseArchiveBtn.addEventListener('click', () => elArchiveModal.classList.add('hidden'));
+
+      elArchiveList.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-archive-action]');
+        if (!btn) return;
+        const action = btn.dataset.archiveAction;
+        const dateKey = btn.dataset.date;
+        if (!dateKey) return;
+
+        if (action === 'unlock') {
+          startMockAdUnlock(dateKey);
+        } else if (action === 'play') {
+          elArchiveModal.classList.add('hidden');
+          startRound(dateKey, false);
+        } else if (action === 'view') {
+          const saved = appState.history[dateKey];
+          if (saved) {
+            elArchiveModal.classList.add('hidden');
+            activeDateKey = dateKey;
+            isPracticeMode = false;
+            roundScore = saved.score;
+            roundAnswers = saved.answers;
+            renderResults(dateKey, saved.score, saved.answers, false);
+          }
+        }
+      });
+
+      // Mock ad modal
+      elAdCancelBtn.addEventListener('click', closeAdModal);
+      elAdUnlockBtn.addEventListener('click', () => {
+        if (!pendingUnlockDate) return;
+        if (!appState.unlockedArchiveDates.includes(pendingUnlockDate)) {
+          appState.unlockedArchiveDates.push(pendingUnlockDate);
+          saveAppState();
+        }
+        const dateToPlay = pendingUnlockDate;
+        closeAdModal();
+        showToast(`Unlocked ${dateToPlay}!`);
+        startRound(dateToPlay, false);
+      });
+
+      // Data Source modal (read-only URL diagnostics)
+      const elDsLockedUrlVal = document.getElementById('ds-locked-url-val');
+      elDataSourceBtn.addEventListener('click', () => {
+        if (elDsLockedUrlVal) elDsLockedUrlVal.textContent = CONFIG.SHEET_CSV_URL;
+        updateDataSourceUI();
+        elDsModal.classList.remove('hidden');
+      });
+      elCloseDsBtn.addEventListener('click', () => elDsModal.classList.add('hidden'));
+
+      const elDsRetryFetchBtn = document.getElementById('ds-retry-fetch-btn');
+      elDsRetryFetchBtn.addEventListener('click', async () => {
+        elDsRetryFetchBtn.disabled = true;
+        elDsRetryFetchBtn.textContent = 'Fetching…';
+        await loadQuestionData();
+        elDsRetryFetchBtn.disabled = false;
+        elDsRetryFetchBtn.textContent = 'Retry Live Fetch';
+        showToast(dataSourceInfo.label === 'Live Sheet' ? 'Live Sheet loaded!' : 'Using fallback');
+      });
+
+      elDsClearCacheBtn.addEventListener('click', async () => {
+        safeRemoveStorage(STORAGE_KEYS.CSV_CACHE);
+        await loadQuestionData();
+        showToast('CSV cache cleared.');
+      });
+
+      elDsDownloadCsvBtn.addEventListener('click', () => {
+        const csv = generateStarterCSV();
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'questions.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded questions.csv!');
+      });
+
+      elDsCopyCsvBtn.addEventListener('click', () => {
+        if (copyToClipboard(elSampleCsvSnippet.textContent)) {
+          showToast('Sample CSV copied!');
+        }
+      });
+
+      // Initial 2-second magical Revelio reveal (background only at t=0)
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) {
+        document.body.classList.remove('revelio-boot');
+      } else {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.body.classList.add('revelio-reveal');
+          });
+        });
+        setTimeout(() => {
+          document.body.classList.remove('revelio-boot', 'revelio-reveal');
+        }, 2350);
+      }
+
+      // Boot
+      updateAllCountdowns();
+      setInterval(updateAllCountdowns, 1000);
+      refreshHomeScreen();
+      loadQuestionData().then(() => {
+        refreshHomeScreen();
+      });
+    });
+  </script>
+</body>
+</html>
